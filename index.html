@@ -1,0 +1,1138 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Путь Легенды: Карьера Футболиста</title>
+        <style>
+:root {
+    --bg-dark: #090d16;
+    --bg-card: #131b2e;
+    --bg-panel: #1c263b;
+    --accent-lime: #a3e635;
+    --accent-blue: #38bdf8;
+    --accent-gold: #facc15;
+    --text-main: #f8fafc;
+    --text-muted: #94a3b8;
+}
+
+* {
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+}
+
+body {
+    margin: 0;
+    background: radial-gradient(circle at top, #1e293b 0%, var(--bg-dark) 100%);
+    color: var(--text-main);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+
+#app {
+    width: 100%;
+    max-width: 480px;
+    min-height: 100vh;
+    background: var(--bg-card);
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 0 40px rgba(0, 0, 0, 0.8);
+    position: relative;
+}
+
+@media (min-width: 500px) {
+    #app {
+        min-height: 92vh;
+        max-height: 860px;
+        border-radius: 24px;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+}
+
+.top-bar {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    background: var(--bg-dark);
+    padding: 10px 8px;
+    border-radius: 14px;
+    margin-bottom: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.res-item { text-align: center; }
+.res-item span { display: block; font-size: 10px; text-transform: uppercase; color: var(--text-muted); }
+.res-item strong { font-size: 15px; font-weight: 800; }
+
+.res-coins strong { color: var(--accent-gold); }
+.res-xp strong { color: var(--accent-blue); }
+.res-energy strong { color: var(--accent-lime); }
+.res-age strong { color: #f472b6; }
+
+.player-hero-section {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+    padding: 12px;
+    border-radius: 16px;
+    margin-bottom: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.fut-card {
+    width: 112px;
+    height: 152px;
+    border-radius: 14px;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+    flex-shrink: 0;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+    transition: all 0.4s ease;
+}
+
+.fut-card.bronze { background: linear-gradient(145deg, #a16207, #713f12); border: 2px solid #d97706; color: #fef3c7; }
+.fut-card.silver { background: linear-gradient(145deg, #94a3b8, #475569); border: 2px solid #e2e8f0; color: #f8fafc; }
+.fut-card.gold   { background: linear-gradient(145deg, #eab308, #a16207); border: 2px solid #fef08a; color: #1e1b08; }
+.fut-card.icon   { background: linear-gradient(145deg, #1e293b, #090d16); border: 2px solid #facc15; color: #facc15; box-shadow: 0 0 20px rgba(250, 204, 21, 0.35); }
+
+.card-top { display: flex; justify-content: space-between; align-items: flex-start; line-height: 1; }
+.card-ovr { font-size: 22px; font-weight: 900; }
+.card-pos { font-size: 11px; font-weight: 800; opacity: 0.9; }
+.card-num { font-size: 11px; font-weight: 700; background: rgba(0,0,0,0.25); padding: 2px 5px; border-radius: 4px; }
+.avatar-box { display: flex; justify-content: center; align-items: center; margin: 2px 0; }
+
+.card-name {
+    text-align: center;
+    font-size: 11px;
+    font-weight: 900;
+    text-transform: uppercase;
+    border-top: 1px solid rgba(255, 255, 255, 0.25);
+    padding-top: 4px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.hero-details { flex: 1; min-width: 0; }
+.club-pill { display: inline-block; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 6px; margin-bottom: 4px; background: rgba(56, 189, 248, 0.15); color: var(--accent-blue); }
+.hero-details h3 { margin: 0 0 4px 0; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hero-meta { font-size: 12px; color: var(--text-muted); line-height: 1.4; }
+
+.mini-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+    margin-top: 8px;
+    background: rgba(0, 0, 0, 0.3);
+    padding: 6px;
+    border-radius: 8px;
+    font-size: 11px;
+}
+.mini-stats-grid div { display: flex; justify-content: space-between; padding: 0 2px; }
+.mini-stats-grid b { color: var(--accent-lime); }
+
+.nav-tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin-bottom: 12px; }
+.nav-btn {
+    background: var(--bg-panel);
+    border: 1px solid rgba(255,255,255,0.05);
+    color: var(--text-muted);
+    padding: 8px 2px;
+    border-radius: 10px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: center;
+    transition: 0.2s;
+}
+.nav-btn.active { background: var(--accent-lime); color: #090d16; border-color: var(--accent-lime); }
+
+.content-area { flex: 1; overflow-y: auto; padding-right: 2px; }
+.screen { display: none; }
+.screen.active { display: block; animation: fadeIn 0.25s ease; }
+
+@keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+.btn {
+    width: 100%;
+    padding: 13px;
+    border: none;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    margin-bottom: 8px;
+    transition: transform 0.1s, opacity 0.2s;
+    text-transform: uppercase;
+}
+.btn:active { transform: scale(0.98); }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+.btn-play { background: linear-gradient(90deg, #84cc16, #22c55e); color: #052e16; font-size: 15px; }
+.btn-ad { background: linear-gradient(90deg, #0284c7, #38bdf8); color: #082f49; }
+.btn-secondary { background: var(--bg-panel); color: var(--text-main); border: 1px solid rgba(255,255,255,0.1); }
+
+.list-card {
+    background: var(--bg-panel);
+    padding: 12px;
+    border-radius: 12px;
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+}
+.list-card.highlight { border-color: var(--accent-lime); }
+
+.action-pill {
+    background: var(--accent-blue);
+    color: #090d16;
+    border: none;
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-weight: 800;
+    font-size: 12px;
+    cursor: pointer;
+    white-space: nowrap;
+}
+.action-pill.gold { background: var(--accent-gold); }
+.action-pill:disabled { background: #334155; color: #64748b; cursor: not-allowed; }
+
+.news-feed {
+    background: var(--bg-dark);
+    border-radius: 12px;
+    padding: 10px;
+    height: 155px;
+    overflow-y: auto;
+    font-size: 12px;
+    border: 1px solid rgba(255,255,255,0.05);
+}
+.news-item { padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,0.05); color: #cbd5e1; }
+
+.setup-group { margin-bottom: 12px; }
+.setup-group label { display: block; font-size: 12px; color: var(--text-muted); margin-bottom: 5px; font-weight: 700; }
+.setup-input { width: 100%; padding: 11px; border-radius: 10px; border: 1px solid #334155; background: var(--bg-dark); color: white; font-size: 14px; font-weight: 600; }
+
+.chip-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.chip { padding: 10px 6px; background: var(--bg-dark); border: 1px solid #334155; border-radius: 10px; color: var(--text-muted); font-size: 12px; font-weight: 700; text-align: center; cursor: pointer; }
+.chip.selected { border-color: var(--accent-lime); color: var(--accent-lime); background: rgba(163, 230, 53, 0.1); }
+
+.pitch-box { background: linear-gradient(180deg, #14532d 0%, #166534 100%); border: 2px solid #4ade80; border-radius: 16px; padding: 16px; text-align: center; }
+.scoreboard { background: rgba(0, 0, 0, 0.55); padding: 8px 14px; border-radius: 10px; display: inline-block; font-size: 18px; font-weight: 900; margin-bottom: 10px; }
+.goal-sectors { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; }
+.sector-btn { background: rgba(255, 255, 255, 0.15); border: 2px solid rgba(255, 255, 255, 0.4); color: white; padding: 14px 4px; border-radius: 10px; font-weight: 800; font-size: 12px; cursor: pointer; }
+.sector-btn.chosen { background: var(--accent-gold); color: #090d16; border-color: white; }
+
+.timing-track { width: 100%; height: 26px; background: #090d16; border-radius: 13px; position: relative; overflow: hidden; margin: 14px 0; border: 2px solid #e2e8f0; }
+.timing-green { position: absolute; height: 100%; background: #22c55e; }
+.timing-needle { position: absolute; width: 6px; height: 100%; background: #facc15; box-shadow: 0 0 8px #facc15; }
+
+.modal-overlay { position: absolute; inset: 0; background: rgba(9, 13, 22, 0.92); display: none; justify-content: center; align-items: center; padding: 16px; z-index: 50; border-radius: inherit; }
+.modal-box { background: var(--bg-panel); border: 1px solid rgba(255,255,255,0.15); border-radius: 18px; padding: 18px; width: 100%; text-align: center; }
+
+.trophy-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.trophy-card { background: var(--bg-panel); padding: 12px; border-radius: 12px; text-align: center; border: 1px solid rgba(255,255,255,0.05); opacity: 0.45; }
+.trophy-card.unlocked { opacity: 1; border-color: var(--accent-gold); background: linear-gradient(180deg, rgba(250, 204, 21, 0.15), var(--bg-panel)); }
+
+.div-tabs { display: flex; gap: 4px; margin-bottom: 10px; overflow-x: auto; }
+.div-tab { padding: 6px 10px; background: var(--bg-dark); border: 1px solid #334155; color: var(--text-muted); border-radius: 8px; font-size: 11px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+.div-tab.active { background: var(--accent-blue); color: #090d16; border-color: var(--accent-blue); } 
+        </style>
+        <script src="/games/sdk/v2"></script>
+</head>
+<body>
+
+<div id="app">
+    <!-- ЭКРАН 0: СОЗДАНИЕ ИГРОКА -->
+    <div id="screen-create" class="screen active">
+        <div style="text-align: center; margin-bottom: 16px;">
+            <div style="font-size: 40px;">⚽</div>
+            <h2 style="margin: 4px 0; font-size: 22px; letter-spacing: 1px;">ПУТЬ ЛЕГЕНДЫ</h2>
+            <p style="margin: 0; font-size: 13px; color: var(--text-muted);">Создай своего футболиста и покори мировую элиту</p>
+        </div>
+
+        <div class="setup-group">
+            <label>Имя и Фамилия игрока</label>
+            <input type="text" id="inp-name" class="setup-input" value="Алекс Громов" maxlength="18">
+        </div>
+
+        <div class="setup-group">
+            <label>Позиция на поле</label>
+            <div class="chip-row" id="pos-chips">
+                <div class="chip selected" data-val="ST" onclick="selectChip('pos', this)">⚡ Нападающий (ST)</div>
+                <div class="chip" data-val="CAM" onclick="selectChip('pos', this)">🎯 Полузащитник (CAM)</div>
+                <div class="chip" data-val="CB" onclick="selectChip('pos', this)">🛡️ Защитник (CB)</div>
+            </div>
+        </div>
+
+        <div class="setup-group">
+            <label>Игровой номер и стартовые бутсы</label>
+            <div style="display: flex; gap: 8px;">
+                <input type="number" id="inp-number" class="setup-input" value="10" min="1" max="99" style="width: 80px; text-align: center;">
+                <div class="chip-row" style="flex: 1;" id="boots-chips">
+                    <div class="chip selected" data-val="#a3e635" onclick="selectChip('boots', this)">Лайм</div>
+                   <div class="chip" data-val="#ef4444" onclick="selectChip('boots', this)">Красный</div>
+                   <div class="chip" data-val="#f8fafc" onclick="selectChip('boots', this)">Белый</div>
+                </div>
+            </div>
+        </div>
+
+        <button class="btn btn-play" style="margin-top: 10px;" onclick="createCareer()">🚀 Начать карьеру (17 лет)</button>
+<div id="hall-of-fame-box" style="margin-top: 14px; display: none;">
+            <div style="font-size: 12px; font-weight: 800; color: var(--accent-gold); margin-bottom: 6px;">🏛️ ЗАЛ СЛАВЫ (ПРОШЛЫЕ ЛЕГЕНДЫ)</div>
+            <div id="hof-list" style="font-size: 12px;"></div>
+        </div>
+    </div>
+
+    <!-- ОСНОВНОЙ ИНТЕРФЕЙС ИГРЫ -->
+    <div id="main-game" style="display: none; flex-direction: column; flex: 1;">
+        <!-- Верхняя панель -->
+        <div class="top-bar">
+            <div class="res-item res-coins"><span>Монеты</span><strong id="ui-coins">500</strong></div>
+            <div class="res-item res-xp"><span>Опыт (XP)</span><strong id="ui-xp">150</strong></div>
+            <div class="res-item res-energy"><span>Энергия</span><strong id="ui-energy">100%</strong></div>
+            <div class="res-item res-age"><span>Возраст</span><strong id="ui-age">17 л.</strong></div>
+        </div>
+
+        <!-- Карточка игрока в стиле EA FC -->
+        <div class="player-hero-section">
+            <div id="player-card" class="fut-card bronze">
+                <div class="card-top">
+                    <div>
+                        <div class="card-ovr" id="card-ovr">54</div>
+                        <div class="card-pos" id="card-pos">ST</div>
+                    </div>
+                    <div class="card-num" id="card-num">#10</div>
+                </div>
+
+                <div class="avatar-box">
+                    <svg width="64" height="68" viewBox="0 0 64 68">
+                        <circle cx="32" cy="14" r="9" fill="#fed7aa"/>
+                        <path d="M23 11 Q32 3 41 11" fill="#1e293b"/>
+                        <path id="svg-jersey" d="M18 25 L46 25 L50 44 L42 45 L40 34 L40 48 L24 48 L24 34 L22 45 L14 44 Z" fill="#ef4444"/>
+                        <rect id="svg-stripe" x="30" y="25" width="4" height="23" fill="#ffffff"/>
+                        <rect x="24" y="48" width="7" height="10" fill="#0f172a"/>
+                        <rect x="33" y="48" width="7" height="10" fill="#0f172a"/>
+                        <rect id="svg-boot-l" x="22" y="59" width="9" height="5" rx="2" fill="#a3e635"/>
+                        <rect id="svg-boot-r" x="33" y="59" width="9" height="5" rx="2" fill="#a3e635"/>
+                    </svg>
+                </div>
+
+                <div class="card-name" id="card-name">АЛЕКС ГРОМОВ</div>
+            </div>
+            <div class="hero-details">
+                <div class="club-pill" id="ui-league-name">Дивизион 5: Любители</div>
+                <h3 id="ui-club-name">ФК «Искра»</h3>
+                <div class="hero-meta">
+                    Рейт клуба: <b id="ui-club-ovr" style="color:white;">52</b> • ЗП: <b id="ui-salary" style="color:var(--accent-gold);">120</b><br>
+                    Стоимость игрока: <b id="ui-value" style="color:var(--accent-lime);">50 тыс.</b><br>
+                    Сезон <b id="ui-season">1</b> (Тур <b id="ui-match-in-season">1</b>/10) • Голы: <b id="ui-goals">0</b>
+                </div>
+                <div class="mini-stats-grid">
+                    <div><span>PAC</span><b id="s-pac">54</b></div>
+                    <div><span>SHO</span><b id="s-sho">55</b></div>
+                    <div><span>PAS</span><b id="s-pas">52</b></div>
+                    <div><span>DRI</span><b id="s-dri">53</b></div>
+                    <div><span>DEF</span><b id="s-def">45</b></div>
+                    <div><span>PHY</span><b id="s-phy">52</b></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Вкладки меню -->
+        <div class="nav-tabs" id="nav-tabs">
+            <button class="nav-btn active" onclick="openTab('career', this)">⚽ Матч</button>
+            <button class="nav-btn" onclick="openTab('train', this)">📈 Навыки</button>
+            <button class="nav-btn" onclick="openTab('staff', this)">👔 Штаб</button>
+            <button class="nav-btn" onclick="openTab('clubs', this)">🏟️ Клубы</button>
+<button class="nav-btn" onclick="openTab('trophies', this)">🏆 Трофеи</button>
+        </div>
+
+        <!-- Контент вкладок -->
+        <div class="content-area">
+            <!-- Вкладка 1: Карьера -->
+            <div id="tab-career" class="screen active">
+                <div class="list-card highlight" style="flex-direction: column; align-items: stretch;">
+                    <div style="display:flex; justify-content:space-between; margin-bottom:6px; font-size:12px;">
+                        <span id="next-match-type" style="color: var(--accent-lime); font-weight: 800;">⚽ РЕГУЛЯРНЫЙ ЧЕМПИОНАТ</span>
+                        <span id="ui-energy-cost" style="color: var(--text-muted);">Энергия: -20%</span>
+                    </div>
+                    <div id="next-opponent-text" style="font-size:14px; font-weight:700; margin-bottom:10px;">Соперник: «Атлетик Юг» (Рейт: 54)</div>
+                    <button class="btn btn-play" id="btn-start-match" onclick="startMatch()" style="margin-bottom:0;">▶ Выйти на поле</button>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px;">
+                    <button class="btn btn-secondary" onclick="restPlayer()" style="margin:0; font-size:12px;">🛌 Отдых (+35%)</button>
+                    <button class="btn btn-ad" onclick="watchAdEnergy()" style="margin:0; font-size:12px;">📺 Энергетик (100%)</button>
+                </div>
+
+                <div style="font-size: 11px; font-weight: 800; color: var(--text-muted); margin-bottom: 4px;">ЛЕНТА СПОРТИВНЫХ НОВОСТЕЙ</div>
+                <div class="news-feed" id="news-feed"></div>
+            </div>
+
+            <!-- Вкладка 2: Навыки -->
+            <div id="tab-train" class="screen">
+                <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 8px;">Тратьте <b>Очки опыта (XP)</b> для повышения рейтинга OVR.</div>
+                <div id="stats-upgrade-list"></div>
+            </div>
+
+            <!-- Вкладка 3: Штаб и бутсы -->
+            <div id="tab-staff" class="screen">
+                <div style="font-size: 12px; font-weight: 800; color: var(--accent-blue); margin-bottom: 6px;">ЛИЧНЫЙ ТРЕНЕРСКИЙ ШТАБ</div>
+                <div id="staff-list"></div>
+                <div style="font-size: 12px; font-weight: 800; color: var(--accent-gold); margin: 10px 0 6px 0;">ЭКИПИРОВКА (БУТСЫ)</div>
+                <div id="boots-shop-list"></div>
+            </div>
+
+            <!-- Вкладка 4: Клубы -->
+            <div id="tab-clubs" class="screen">
+                <div class="div-tabs" id="div-tabs"></div>
+                <div id="clubs-container"></div>
+            </div>
+
+            <!-- Вкладка 5: Трофеи -->
+            <div id="tab-trophies" class="screen">
+                <div class="trophy-grid" id="trophy-grid"></div>
+            </div>
+
+            <!-- Экран живого матча -->
+            <div id="tab-match-live" class="screen">
+                <div class="pitch-box">
+                    <div style="font-size: 12px; font-weight: 800; color: #bbf7d0; margin-bottom: 6px;" id="live-match-title">МАТЧ ЧЕМПИОНАТА</div>
+                    <div class="scoreboard" id="live-score">Вы 0 : 0 Соперник</div>
+                    <p id="live-situation" style="font-size: 14px; font-weight: 600; min-height: 42px; margin: 8px 0;"></p>
+
+                    <div id="step-tactic">
+                        <button class="btn btn-play" onclick="chooseAction('shot')">🎯 Пробить по воротам</button>
+                        <button class="btn btn-ad" onclick="chooseAction('pass')">👟 Отдать скрытый пас</button>
+                        <button class="btn btn-secondary" onclick="chooseAction('dribble')">⚡ Пойти в сольный проход</button>
+                    </div>
+
+                    <div id="step-minigame" style="display: none;">
+                        <div class="goal-sectors" id="sector-buttons">
+<button class="sector-btn chosen" onclick="pickSector(0, this)">↖️ Левый угол</button>
+                            <button class="sector-btn" onclick="pickSector(1, this)">⬆️ По центру</button>
+                            <button class="sector-btn" onclick="pickSector(2, this)">↗️ Правый угол</button>
+                        </div>
+
+                        <div class="timing-track">
+                            <div class="timing-green" id="timing-green"></div>
+                            <div class="timing-needle" id="timing-needle"></div>
+                        </div>
+
+                        <button class="btn btn-play" onclick="executeTiming()">🔥 ВЫПОЛНИТЬ!</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- МОДАЛЬНОЕ ОКНО ДЛЯ СОБЫТИЙ, ИТОГОВ СЕЗОНА И ЗАЛА СЛАВЫ -->
+    <div class="modal-overlay" id="modal-overlay">
+        <div class="modal-box" id="modal-content"></div>
+    </div>
+</div>
+<script>
+
+const LEAGUES = [
+    { id: 0, name: "Дивизион 5: Любители" },
+    { id: 1, name: "Дивизион 4: Вторая Лига" },
+    { id: 2, name: "Дивизион 3: Высшая Лига" },
+    { id: 3, name: "Дивизион 2: Евро-Кубок" },
+    { id: 4, name: "Дивизион 1: Мировая Элита" }
+];
+
+const CLUBS = [
+    { id: 0, div: 0, name: "ФК «Искра»", rival: "«Атлетик Юг»", ovr: 52, salary: 120, reqOvr: 50, fee: 0, c1: "#ef4444", c2: "#ffffff" },
+    { id: 1, div: 0, name: "«Атлетик Юг»", rival: "ФК «Искра»", ovr: 54, salary: 160, reqOvr: 53, fee: 300, c1: "#3b82f6", c2: "#facc15" },
+    { id: 2, div: 0, name: "«Вектор Сити»", rival: "«Смена-2»", ovr: 56, salary: 210, reqOvr: 55, fee: 600, c1: "#10b981", c2: "#064e3b" },
+    { id: 3, div: 0, name: "«Смена-2»", rival: "«Вектор Сити»", ovr: 58, salary: 260, reqOvr: 57, fee: 900, c1: "#f97316", c2: "#1e293b" },
+
+    { id: 4, div: 1, name: "«Олимп»", rival: "«Северный Ветер»", ovr: 61, salary: 400, reqOvr: 60, fee: 1800, c1: "#eab308", c2: "#090d16" },
+    { id: 5, div: 1, name: "«Северный Ветер»", rival: "«Олимп»", ovr: 63, salary: 520, reqOvr: 62, fee: 2500, c1: "#06b6d4", c2: "#ffffff" },
+    { id: 6, div: 1, name: "«Титан»", rival: "«Авангард Про»", ovr: 65, salary: 650, reqOvr: 64, fee: 3500, c1: "#6366f1", c2: "#e0e7ff" },
+    { id: 7, div: 1, name: "«Авангард Про»", rival: "«Титан»", ovr: 67, salary: 800, reqOvr: 66, fee: 4800, c1: "#dc2626", c2: "#000000" },
+
+    { id: 8, div: 2, name: "«Столица Юнайтед»", rival: "«Нева Старз»", ovr: 70, salary: 1200, reqOvr: 69, fee: 8000, c1: "#b91c1c", c2: "#ffffff" },
+    { id: 9, div: 2, name: "«Нева Старз»", rival: "«Столица Юнайтед»", ovr: 72, salary: 1500, reqOvr: 71, fee: 11000, c1: "#0284c7", c2: "#38bdf8" },
+    { id: 10, div: 2, name: "«Южный Легион»", rival: "«Урал Мастерс»", ovr: 75, salary: 1900, reqOvr: 74, fee: 15000, c1: "#16a34a", c2: "#052e16" },
+    { id: 11, div: 2, name: "«Урал Мастерс»", rival: "«Южный Легион»", ovr: 77, salary: 2300, reqOvr: 76, fee: 20000, c1: "#ea580c", c2: "#ffffff" },
+
+    { id: 12, div: 3, name: "«Альбион Редс»", rival: "«Ломбардия Блэк»", ovr: 80, salary: 3200, reqOvr: 79, fee: 30000, c1: "#dc2626", c2: "#facc15" },
+    { id: 13, div: 3, name: "«Ломбардия Блэк»", rival: "«Альбион Редс»", ovr: 82, salary: 3900, reqOvr: 81, fee: 40000, c1: "#1e293b", c2: "#ef4444" },
+    { id: 14, div: 3, name: "«Рейн Шторм»", rival: "«Сена Блю»", ovr: 84, salary: 4600, reqOvr: 83, fee: 52000, c1: "#991b1b", c2: "#ffffff" },
+    { id: 15, div: 3, name: "«Сена Блю»", rival: "«Рейн Шторм»", ovr: 86, salary: 5500, reqOvr: 85, fee: 65000, c1: "#1d4ed8", c2: "#ef4444" },
+
+    { id: 16, div: 4, name: "«Пьемонт Зебрас»", rival: "«Альбион Сити»", ovr: 88, salary: 7500, reqOvr: 87, fee: 85000, c1: "#ffffff", c2: "#090d16" },
+    { id: 17, div: 4, name: "«Альбион Сити»", rival: "«Пьемонт Зебрас»", ovr: 90, salary: 9500, reqOvr: 89, fee: 110000, c1: "#38bdf8", c2: "#ffffff" },
+{ id: 18, div: 4, name: "«Каталония Голд»", rival: "«Мадрид Роял»", ovr: 92, salary: 12000, reqOvr: 91, fee: 140000, c1: "#1e3a8a", c2: "#b91c1c" },
+    { id: 19, div: 4, name: "«Мадрид Роял»", rival: "«Каталония Голд»", ovr: 95, salary: 16000, reqOvr: 93, fee: 180000, c1: "#ffffff", c2: "#facc15" }
+];
+
+const STAFF_DATA = [
+    { id: "coach", name: "Тренер по технике", desc: "+25% к опыту (XP) за матчи за уровень", baseCost: 400, maxLvl: 5 },
+    { id: "physio", name: "Спортивный физиотерапевт", desc: "Экономит энергию в матчах и на отдыхе", baseCost: 350, maxLvl: 5 },
+    { id: "agent", name: "Топовый футбольный агент", desc: "+20% к зарплате за уровень", baseCost: 500, maxLvl: 5 }
+];
+
+const BOOTS_DATA = [
+    { id: 0, name: "Классика Старт", color: "#a3e635", bonus: "Базовая модель", cost: 0 },
+    { id: 1, name: "Неон Спринт", color: "#38bdf8", bonus: "+5% к ширине зеленой зоны", cost: 1200 },
+    { id: 2, name: "Пламя Атаки", color: "#f97316", bonus: "+10% к ширине зеленой зоны", cost: 4500 },
+    { id: 3, name: "Золото Легенды", color: "#facc15", bonus: "+15% к зеленой зоне и +10% XP", cost: 15000 }
+];
+
+const TROPHIES_DATA = [
+    { id: "first_goal", icon: "⚽", title: "Первый гол", desc: "Забить свой дебютный мяч в карьере" },
+    { id: "derby_king", icon: "🔥", title: "Король Дерби", desc: "Победить принципиального соперника" },
+    { id: "cup_winner", icon: "🏆", title: "Обладатель Кубка", desc: "Выиграть финальный кубковый матч сезона" },
+    { id: "top_league", icon: "🌍", title: "Игрок Мировой Элиты", desc: "Подписать контракт с клубом Дивизиона 1" },
+    { id: "golden_ball", icon: "🌟", title: "Золотой Мяч", desc: "Забить 15+ голов за сезон с рейтингом 85+" },
+    { id: "century", icon: "💯", title: "Клуб 100 голов", desc: "Забить 100 голов за всю карьеру" }
+];
+
+const EVENTS_DATA = [
+    {
+        title: "Дополнительная тренировка",
+        text: "После основной сессии тренер предлагает остаться и отработать удары со штрафных.",
+        optA: { label: "Остаться (+60 XP, -15% энергии)", xp: 60, coins: 0, energy: -15 },
+        optB: { label: "Пойти на восстановление (+20% энергии)", xp: 10, coins: 0, energy: 20 }
+    },
+    {
+        title: "Контракт со спортивным брендом",
+        text: "Производитель изотоников и спортивной формы хочет сделать вас лицом рекламной кампании.",
+        optA: { label: "Сняться в рекламе (+600 монет)", xp: 0, coins: 600, energy: -10 },
+        optB: { label: "Сфокусироваться на игре (+45 XP)", xp: 45, coins: 0, energy: 0 }
+    },
+    {
+        title: "Мастер-класс для академии",
+        text: "Юные воспитанники клуба просят провести для них открытую тренировку.",
+        optA: { label: "Провести занятие (+40 XP, +250 монет)", xp: 40, coins: 250, energy: -10 },
+        optB: { label: "Отдохнуть перед туром (+15% энергии)", xp: 0, coins: 0, energy: 15 }
+    },
+    {
+        title: "Интервью спортивному каналу",
+        text: "Журналист спрашивает о ваших амбициях в текущем сезоне.",
+        optA: { label: "Пообещать бороться за кубок (+70 XP)", xp: 70, coins: 0, energy: -5 },
+        optB: { label: "Поблагодарить команду (+350 монет)", xp: 20, coins: 350, energy: 0 }
+    }
+];
+
+let ysdk = null;
+let selectedDivTab = 0;
+
+let game = {
+    active: false,
+    name: "Алекс Громов",
+    pos: "ST",
+    number: 10,
+    bootsId: 0,
+    ownedBoots:[0],
+    coins: 500,
+    xp: 150,
+    energy: 100,
+    age: 17,
+    season: 1,
+    matchInSeason: 1,
+    seasonGoals: 0,
+    totalGoals: 0,
+    totalAssists: 0,
+    clubId: 0,
+    stats: { pac: 54, sho: 55, pas: 52, dri: 53, def: 45, phy: 52 },
+    staff: { coach: 0, physio: 0, agent: 0 },
+    trophies: []
+};
+
+if (typeof YaGames !== 'undefined') {
+    YaGames.init().then(_sdk => {
+        ysdk = _sdk;
+        ysdk.features.LoadingAPI?.ready();
+    }).catch(() => {});
+}
+
+function saveGame() {
+    try { localStorage.setItem('legend_career_save', JSON.stringify(game)); } catch (e) {}
+}
+
+function loadGame() {
+    try {
+const raw = localStorage.getItem('legend_career_save');
+        if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && parsed.active) {
+                game = { ...game, ...parsed };
+                document.getElementById('screen-create').classList.remove('active');
+                document.getElementById('main-game').style.display = 'flex';
+                    selectedDivTab = 0;
+                selectedDivTab = CLUBS[game.clubId].div;
+                renderAll();
+            }
+        }
+        renderHallOfFame();
+    } catch (e) {}
+}
+
+function renderHallOfFame() {
+    try {
+        const hof = JSON.parse(localStorage.getItem('legend_career_hof') || '[]');
+        if (hof.length > 0) {
+            document.getElementById('hall-of-fame-box').style.display = 'block';
+            document.getElementById('hof-list').innerHTML = hof.map(h =>
+                `<div class="list-card" style="padding:8px;">
+                    <span>🏅 <b>${h.name}</b> (${h.pos}) • OVR ${h.ovr}</span>
+                    <span style="color:var(--accent-gold);">⚽ ${h.goals} гол. | 🏆 ${h.trophies}</span>
+                </div>`
+            ).join('');
+        }
+    } catch (e) {}
+}
+
+let tempCreate = { pos: "ST", bootsColor: "#a3e635" };
+
+function selectChip(type, el) {
+    el.parentElement.querySelectorAll('.chip').forEach(c => c.classList.remove('selected'));
+    el.classList.add('selected');
+    if (type === 'pos') tempCreate.pos = el.dataset.val;
+    if (type === 'boots') tempCreate.bootsColor = el.dataset.val;
+}
+
+function createCareer() {
+        const nameInput = document.getElementById('inp-name').value.replace(/[<>]/g, '').trim();
+    const numInput = parseInt(document.getElementById('inp-number').value) || 10;
+
+    let baseStats = { pac: 54, sho: 54, pas: 53, dri: 54, def: 44, phy: 52 };
+    if (tempCreate.pos === "ST") { baseStats.sho += 5; baseStats.pac += 3; }
+    if (tempCreate.pos === "CAM") { baseStats.pas += 5; baseStats.dri += 4; }
+    if (tempCreate.pos === "CB") { baseStats.def += 12; baseStats.phy += 7; baseStats.sho -= 6; }
+
+    const bootIdx = BOOTS_DATA.findIndex(b => b.color === tempCreate.bootsColor);
+    const startBoot = bootIdx >= 0 ? bootIdx : 0;
+
+    game = {
+        active: true,
+        name: nameInput || "Алекс Громов",
+        pos: tempCreate.pos,
+        number: Math.min(99, Math.max(1, numInput)),
+        bootsId: startBoot,
+        ownedBoots: [startBoot],
+        coins: 500,
+        xp: 150,
+        energy: 100,
+        age: 17,
+        season: 1,
+        matchInSeason: 1,
+        seasonGoals: 0,
+        totalGoals: 0,
+        totalAssists: 0,
+        clubId: 0,
+        stats: baseStats,
+        staff: { coach: 0, physio: 0, agent: 0 },
+        trophies: []
+    };
+
+    document.getElementById('screen-create').classList.remove('active');
+    document.getElementById('main-game').style.display = 'flex';
+    addNews(`Контракт подписан! Вы начинаете карьеру в клубе ${CLUBS[0].name}.`);
+    saveGame();
+    renderAll();
+}
+
+function calcOVR() {
+    const s = game.stats;
+    if (game.pos === "ST") return Math.round(s.sho * 0.35 + s.pac * 0.25 + s.dri * 0.25 + s.pas * 0.1 + s.phy * 0.05);
+    if (game.pos === "CAM") return Math.round(s.pas * 0.35 + s.dri * 0.3 + s.sho * 0.2 + s.pac * 0.15);
+    return Math.round(s.def * 0.4 + s.phy * 0.3 + s.pac * 0.15 + s.pas * 0.15);
+}
+
+function calcMarketValue(ovr) {
+    const raw = Math.pow(Math.max(1, ovr - 48), 2.6) * 1200;
+    if (raw >= 1000000) return (raw / 1000000).toFixed(1) + " млн";
+    return Math.round(raw / 1000) + " тыс.";
+}
+
+function unlockTrophy(id) {
+    if (!game.trophies.includes(id)) {
+        game.trophies.push(id);
+        const t = TROPHIES_DATA.find(x => x.id === id);
+        if (t) addNews(`🏆 НОВЫЙ ТРОФЕЙ: «${t.title}»!`);
+    }
+}
+
+function addNews(text) {
+    const feed = document.getElementById('news-feed');
+    const div = document.createElement('div');
+    div.className = 'news-item';
+    div.innerHTML = `• ${text}`;
+feed.prepend(div);
+}
+
+function renderAll() {
+    const ovr = calcOVR();
+    const club = CLUBS[game.clubId];
+    const league = LEAGUES[club.div];
+    const boot = BOOTS_DATA[game.bootsId];
+
+    document.getElementById('ui-coins').innerText = game.coins.toLocaleString();
+    document.getElementById('ui-xp').innerText = game.xp;
+    document.getElementById('ui-energy').innerText = game.energy + "%";
+    document.getElementById('ui-age').innerText = game.age + " л.";
+
+    const card = document.getElementById('player-card');
+    card.className = 'fut-card ' + (ovr >= 85 ? 'icon' : ovr >= 75 ? 'gold' : ovr >= 65 ? 'silver' : 'bronze');
+    document.getElementById('card-ovr').innerText = ovr;
+    document.getElementById('card-pos').innerText = game.pos;
+    document.getElementById('card-num').innerText = "#" + game.number;
+    document.getElementById('card-name').innerText = game.name;
+
+    document.getElementById('svg-jersey').setAttribute('fill', club.c1);
+    document.getElementById('svg-stripe').setAttribute('fill', club.c2);
+    document.getElementById('svg-boot-l').setAttribute('fill', boot.color);
+    document.getElementById('svg-boot-r').setAttribute('fill', boot.color);
+
+    document.getElementById('ui-league-name').innerText = league.name;
+    document.getElementById('ui-club-name').innerText = club.name;
+    document.getElementById('ui-club-ovr').innerText = club.ovr;
+    const effectiveSalary = Math.round(club.salary * (1 + game.staff.agent * 0.2));
+    document.getElementById('ui-salary').innerText = effectiveSalary;
+    document.getElementById('ui-value').innerText = calcMarketValue(ovr);
+    document.getElementById('ui-season').innerText = game.season;
+    document.getElementById('ui-match-in-season').innerText = game.matchInSeason;
+    document.getElementById('ui-goals').innerText = game.totalGoals;
+
+    ['pac', 'sho', 'pas', 'dri', 'def', 'phy'].forEach(k => {
+        document.getElementById('s-' + k).innerText = game.stats[k];
+    });
+
+    const isCupFinal = game.matchInSeason === 10;
+    const isDerby = game.matchInSeason === 5;
+    const typeEl = document.getElementById('next-match-type');
+    const oppEl = document.getElementById('next-opponent-text');
+
+    if (isCupFinal) {
+        typeEl.innerText = "🏆 ФИНАЛ КУБКА СЕЗОНА (ВОЗМОЖНЫ ПЕНАЛЬТИ)";
+        typeEl.style.color = "var(--accent-gold)";
+        oppEl.innerText = `Соперник в финале: ${club.rival} (Рейт: ${club.ovr + 2})`;
+    } else if (isDerby) {
+        typeEl.innerText = "🔥 ПРИНЦИПИАЛЬНОЕ ДЕРБИ (x2 НАГРАДА)";
+        typeEl.style.color = "#f97316";
+        oppEl.innerText = `Главный враг: ${club.rival} (Рейт: ${club.ovr + 1})`;
+    } else {
+        typeEl.innerText = "⚽ РЕГУЛЯРНЫЙ ЧЕМПИОНАТ";
+        typeEl.style.color = "var(--accent-lime)";
+        const sameDiv = CLUBS.filter(c => c.div === club.div && c.id !== club.id);
+        const randOpp = sameDiv[game.matchInSeason % sameDiv.length];
+        oppEl.innerText = `Соперник: ${randOpp.name} (Рейт: ${randOpp.ovr})`;
+    }
+
+    const energyCost = Math.max(10, 20 - game.staff.physio * 2);
+    document.getElementById('btn-start-match').disabled = game.energy < energyCost;
+        document.getElementById('ui-energy-cost').innerText = `Энергия: -${energyCost}%`;
+
+    renderUpgrades();
+    renderStaffAndBoots();
+    renderClubs();
+    renderTrophies();
+}
+
+function openTab(tabId, btn) {
+    document.querySelectorAll('.content-area .screen').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-' + tabId).classList.add('active');
+    if (btn) btn.classList.add('active');
+}
+
+function renderUpgrades() {
+    const names = {
+        pac: "⚡ Скорость (PAC)", sho: "🎯 Удар (SHO)", pas: "👟 Передачи (PAS)",
+        dri: "🌀 Дриблинг (DRI)", def: "🛡️ Отбор и защита (DEF)", phy: "💪 Физика и выносливость (PHY)"
+    };
+    document.getElementById('stats-upgrade-list').innerHTML = Object.keys(names).map(key => {
+        const val = game.stats[key];
+const cost = Math.round(35 + Math.pow(Math.max(1, val - 44), 1.45) * 6);
+        const maxed = val >= 99;
+        return `<div class="list-card"><div><div style="font-weight:800;font-size:13px;">${names[key]}</div><div style="font-size:12px;color:var(--text-muted);">Текущий уровень: <b style="color:var(--accent-lime);">${val}</b> / 99</div></div><button class="action-pill" ${maxed || game.xp < cost ? 'disabled' : ''} onclick="upgradeStat('${key}', ${cost})">${maxed ? 'MAX' : '+1 (' + cost + ' XP)'}</button></div>`;
+    }).join('');
+}
+
+function upgradeStat(key, cost) {
+    if (game.xp >= cost && game.stats[key] < 99) {
+        game.xp -= cost; game.stats[key]++; saveGame(); renderAll();
+    }
+}
+
+function renderStaffAndBoots() {
+    document.getElementById('staff-list').innerHTML = STAFF_DATA.map(s => {
+        const lvl = game.staff[s.id];
+        const cost = s.baseCost * (lvl + 1);
+        const maxed = lvl >= s.maxLvl;
+        return `<div class="list-card"><div style="padding-right:8px;"><div style="font-weight:800;font-size:13px;">${s.name} <span style="color:var(--accent-blue);">(Ур. ${lvl}/${s.maxLvl})</span></div><div style="font-size:11px;color:var(--text-muted);">${s.desc}</div></div><button class="action-pill gold" ${maxed || game.coins < cost ? 'disabled' : ''} onclick="buyStaff('${s.id}', ${cost})">${maxed ? 'MAX' : cost + ' 🪙'}</button></div>`;
+    }).join('');
+
+    document.getElementById('boots-shop-list').innerHTML = BOOTS_DATA.map(b => {
+        const owned = game.ownedBoots.includes(b.id);
+        const equipped = game.bootsId === b.id;
+        return `<div class="list-card ${equipped ? 'highlight' : ''}"><div><div style="font-weight:800;font-size:13px;color:${b.color};">👟 ${b.name}</div><div style="font-size:11px;color:var(--text-muted);">${b.bonus}</div></div><button class="action-pill ${owned ? '' : 'gold'}" ${!owned && game.coins < b.cost ? 'disabled' : ''} onclick="handleBoot(${b.id})">${equipped ? 'Надето' : owned ? 'Надеть' : b.cost + ' 🪙'}</button></div>`;
+    }).join('');
+}
+
+function buyStaff(id, cost) {
+    if (game.coins >= cost) {
+        game.coins -= cost; game.staff[id]++;
+        addNews(`Вы наняли специалиста: ${STAFF_DATA.find(x => x.id === id).name}!`);
+        saveGame(); renderAll();
+    }
+}
+
+function handleBoot(id) {
+    const b = BOOTS_DATA[id];
+    if (game.ownedBoots.includes(id)) { game.bootsId = id; }
+    else if (game.coins >= b.cost) {
+        game.coins -= b.cost; game.ownedBoots.push(id); game.bootsId = id;
+        addNews(`Куплены новые бутсы: «${b.name}»!`);
+    }
+    saveGame(); renderAll();
+}
+
+function renderClubs() {
+    document.getElementById('div-tabs').innerHTML = LEAGUES.map(l =>
+        `<button class="div-tab ${selectedDivTab === l.id ? 'active' : ''}" onclick="selectedDivTab=${l.id}; renderClubs();">${l.name.split(':')[1]}</button>`
+    ).join('');
+    const ovr = calcOVR();
+    document.getElementById('clubs-container').innerHTML = CLUBS.filter(c => c.div === selectedDivTab).map(c => {
+        const isCurrent = c.id === game.clubId;
+        const canJoin = !isCurrent && ovr >= c.reqOvr && game.coins >= c.fee;
+        return `<div class="list-card ${isCurrent ? 'highlight' : ''}"><div><div style="display:flex;align-items:center;gap:6px;"><span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:${c.c1};border:2px solid ${c.c2};"></span><b style="font-size:13px;">${c.name}</b><span style="font-size:11px;color:var(--accent-blue);">(Рейт ${c.ovr})</span></div><div style="font-size:11px;color:var(--text-muted);margin-top:3px;">ЗП: <b style="color:var(--accent-gold);">${c.salary} 🪙</b> | Нужен OVR: <b>${c.reqOvr}</b> | Взнос: <b>${c.fee} 🪙</b></div></div><button class="action-pill ${isCurrent ? '' : 'gold'}" ${!canJoin ? 'disabled' : ''} onclick="signClub(${c.id})">${isCurrent ? 'Контракт' : 'Перейти'}</button></div>`;
+    }).join('');
+}
+
+function signClub(id) {
+    const c = CLUBS[id];
+if (calcOVR() >= c.reqOvr && game.coins >= c.fee) {
+        game.coins -= c.fee; game.clubId = id;
+        if (c.div === 4) unlockTrophy('top_league');
+        addNews(`ГРОМКИЙ ТРАНСФЕР! Вы подписали контракт с клубом ${c.name}!`);
+        saveGame(); renderAll();
+    }
+}
+
+function renderTrophies() {
+    document.getElementById('trophy-grid').innerHTML = TROPHIES_DATA.map(t => {
+        const unlocked = game.trophies.includes(t.id);
+        return `<div class="trophy-card ${unlocked ? 'unlocked' : ''}"><div style="font-size:30px;margin-bottom:4px;">${t.icon}</div><div style="font-weight:800;font-size:12px;color:${unlocked ? 'var(--accent-gold)' : 'white'};">${t.title}</div><div style="font-size:10px;color:var(--text-muted);margin-top:4px;">${t.desc}</div></div>`;
+    }).join('');
+}
+
+function restPlayer() {
+    const gain = 35 + game.staff.physio * 5;
+    game.energy = Math.min(100, game.energy + gain);
+    addNews(`Восстановительная тренировка и массаж (+${gain}% энергии).`);
+    saveGame(); renderAll();
+}
+
+function watchAdEnergy() {
+    if (ysdk && ysdk.adv) {
+        ysdk.adv.showRewardedVideo({
+            callbacks: {
+                onRewarded: () => { game.energy = 100; addNews("Энергия полностью восстановлена (100%)!"); saveGame(); renderAll(); },
+                onError: () =>{ addNews("Реклама сейчас недоступна, попробуйте позже."); }
+            }
+        });
+    } else {
+        game.energy = 100; addNews("Энергия полностью восстановлена (100%)!"); saveGame(); renderAll();
+    }
+}
+
+let matchState = {
+    episode: 1, maxEpisodes: 2, myGoals: 0, oppGoals: 0,
+    actionType: 'shot', sector: 0, needlePos: 0, needleDir: 1,
+    greenLeft: 35, greenWidth: 25, timer: null,
+    isDerby: false, isCupFinal: false, isPenaltyShootout: false,
+    penRound: 1, penMy: 0, penOpp: 0
+};
+
+function startMatch() {
+    const energyCost = Math.max(10, 20 - game.staff.physio * 2);
+    if (game.energy < energyCost) return;
+
+    game.energy -= energyCost;
+    matchState = {
+        episode: 1, maxEpisodes: 2, myGoals: 0,
+        oppGoals: Math.random() < 0.55 ? 1 : 0,
+        actionType: 'shot', sector: 0, needlePos: 0, needleDir: 1,
+        greenLeft: 35, greenWidth: 25, timer: null,
+        isDerby: game.matchInSeason === 5,
+        isCupFinal: game.matchInSeason === 10,
+        isPenaltyShootout: false,
+        penRound: 1, penMy: 0, penOpp: 0
+    };
+
+    document.getElementById('nav-tabs').style.display = 'none';
+    openTab('match-live', null);
+
+    document.getElementById('live-match-title').innerText =
+        matchState.isCupFinal ? "🏆 ФИНАЛ КУБКА СЕЗОНА" :
+        matchState.isDerby ? "🔥 ПРИНЦИПИАЛЬНОЕ ДЕРБИ" : "⚽ МАТЧ ЧЕМПИОНАТА";
+
+    prepareEpisode();
+}
+
+function prepareEpisode() {
+    document.getElementById('live-score').innerText = `Вы ${matchState.myGoals} : ${matchState.oppGoals} Соперник`;
+    document.getElementById('step-tactic').style.display = 'block';
+    document.getElementById('step-minigame').style.display = 'none';
+
+    const texts = [
+        `Момент ${matchState.episode}/${matchState.maxEpisodes} (34-я минута): Быстрая контратака вашей команды! Ваше решение?`,
+        `Момент ${matchState.episode}/${matchState.maxEpisodes} (81-я минута): Решающий штурм ворот соперника! Как сыграете?`
+    ];
+    document.getElementById('live-situation').innerText = texts[matchState.episode - 1];
+}
+
+function chooseAction(type) {
+    matchState.actionType = type;
+    document.getElementById('step-tactic').style.display = 'none';
+    document.getElementById('step-minigame').style.display = 'block';
+
+    const secBox = document.getElementById('sector-buttons');
+    if (type === 'shot') {
+        secBox.style.display = 'grid';
+        document.getElementById('live-situation').innerText = "Выберите угол ворот и поймайте зеленую зону шкалы!";
+    } else {
+        secBox.style.display = 'none';
+        document.getElementById('live-situation').innerText =
+type === 'pass' ? "Остановите бегунок в зеленой зоне, чтобы вырезать идеальный пас!" :
+            "Поймайте тайминг в зеленой зоне, чтобы обыграть защитника на скорости!";
+    }
+
+    launchTimingBar(type);
+}
+
+function pickSector(idx, btn) {
+    matchState.sector = idx;
+    document.querySelectorAll('.sector-btn').forEach(b => b.classList.remove('chosen'));
+    btn.classList.add('chosen');
+}
+
+function launchTimingBar(type) {
+    const club = CLUBS[game.clubId];
+    const statVal = type === 'shot' ? game.stats.sho : type === 'pass' ? game.stats.pas : game.stats.dri;
+    const bootBonus = game.bootsId * 5;
+
+    const width = Math.min(48, Math.max(14, 16 + (statVal - club.ovr) * 0.8 + bootBonus));
+    const left = Math.floor(Math.random() * (85 - width)) + 7;
+
+    matchState.greenLeft = left;
+    matchState.greenWidth = width;
+    matchState.needlePos = 0;
+    matchState.needleDir = 1;
+
+    const gEl = document.getElementById('timing-green');
+    gEl.style.left = left + '%';
+    gEl.style.width = width + '%';
+
+    clearInterval(matchState.timer);
+    const speed = 2.1 + club.div * 0.25;
+    matchState.timer = setInterval(() => {
+        matchState.needlePos += matchState.needleDir * speed;
+        if (matchState.needlePos >= 98 || matchState.needlePos <= 0) matchState.needleDir *= -1;
+        document.getElementById('timing-needle').style.left = matchState.needlePos + '%';
+    }, 20);
+}
+
+function executeTiming() {
+    clearInterval(matchState.timer);
+    const hit = matchState.needlePos >= matchState.greenLeft &&
+                matchState.needlePos <= (matchState.greenLeft + matchState.greenWidth);
+
+    if (matchState.isPenaltyShootout) {
+        handlePenaltyShot(hit);
+        return;
+    }
+
+    const keeperGuessed = matchState.actionType === 'shot' && (Math.floor(Math.random() * 4) === matchState.sector);
+
+    if (hit && !keeperGuessed) {
+        matchState.myGoals++;
+        if (matchState.actionType === 'pass') {
+            game.totalAssists++;
+            showToast("👟 ГЕНИАЛЬНЫЙ ПАС! Партнер замыкает передачу в пустые ворота!");
+        } else {
+            game.totalGoals++;
+            game.seasonGoals++;
+            unlockTrophy('first_goal');
+            if (game.totalGoals >= 100) unlockTrophy('century');
+            showToast("⚽ ГООООЛ! Мяч влетает точно в сетку!");
+        }
+    } else if (hit && keeperGuessed) {
+        showToast("🧤 Вратарь угадал угол и спас свою команду!");
+    } else {
+        showToast("❌ Неточный тайминг! Момент упущен.");
+    }
+
+    if (matchState.episode < matchState.maxEpisodes) {
+        matchState.episode++;
+        setTimeout(prepareEpisode, 900);
+    } else {
+        setTimeout(checkMatchEnd, 900);
+    }
+}
+
+function showToast(msg) {
+    document.getElementById('live-situation').innerHTML = `<b style="color:var(--accent-gold);">${msg}</b>`;
+    document.getElementById('live-score').innerText = `Вы ${matchState.myGoals} : ${matchState.oppGoals} Соперник`;
+}
+
+function checkMatchEnd() {
+    if (matchState.isCupFinal && matchState.myGoals === matchState.oppGoals) {
+        matchState.isPenaltyShootout = true;
+        matchState.penRound = 1;
+        matchState.penMy = 0;
+        matchState.penOpp = 0;
+        startPenaltyRound();
+        return;
+    }
+    finalizeMatch();
+}
+
+function startPenaltyRound() {
+    document.getElementById('live-match-title').innerText = `🥅 СЕРИЯ ПЕНАЛЬТИ (Удар ${matchState.penRound}/3)`;
+    document.getElementById('live-score').innerText = `Пенальти: Вы ${matchState.penMy} : ${matchState.penOpp} Соперник`;
+    document.getElementById('live-situation').innerText = "Выберите угол для пенальти и поймайте зеленую зону!";
+    document.getElementById('step-tactic').style.display = 'none';
+    document.getElementById('step-minigame').style.display = 'block';
+    document.getElementById('sector-buttons').style.display = 'grid';
+    launchTimingBar('shot');
+}
+
+function handlePenaltyShot(hit) {
+const keeperGuessed = Math.floor(Math.random() * 3) === matchState.sector;
+    if (hit && !keeperGuessed) {
+        matchState.penMy++;
+        game.totalGoals++;
+        game.seasonGoals++;
+        showToast("⚽ ТОЧНО С ТОЧКИ! Вы реализовали пенальти!");
+    } else {
+        showToast("❌ Вратарь отбил пенальти!");
+    }
+
+    if (Math.random() < 0.65) matchState.penOpp++;
+    document.getElementById('live-score').innerText = `Пенальти: Вы ${matchState.penMy} : ${matchState.penOpp} Соперник`;
+
+    if (matchState.penRound < 3 || matchState.penMy === matchState.penOpp) {
+        matchState.penRound++;
+        setTimeout(startPenaltyRound, 1000);
+    } else {
+        if (matchState.penMy > matchState.penOpp) matchState.myGoals++;
+        else matchState.oppGoals++;
+        setTimeout(finalizeMatch, 1000);
+    }
+}
+
+function finalizeMatch() {
+    const club = CLUBS[game.clubId];
+    const won = matchState.myGoals > matchState.oppGoals;
+    const draw = matchState.myGoals === matchState.oppGoals;
+
+    const mult = matchState.isDerby ? 2 : 1;
+    const agentMult = 1 + game.staff.agent * 0.2;
+    const coachMult = 1 + game.staff.coach * 0.25 + (game.bootsId === 3 ? 0.1 : 0);
+
+    const earnedCoins = Math.round((club.salary + (won ? club.salary * 0.5 : 0)) * mult * agentMult);
+    const earnedXP = Math.round(((won ? 55 : draw ? 35 : 20) + matchState.myGoals * 15) * mult * coachMult);
+
+    game.coins += earnedCoins;
+    game.xp += earnedXP;
+
+    if (won && matchState.isDerby) unlockTrophy('derby_king');
+    if (won && matchState.isCupFinal) unlockTrophy('cup_winner');
+
+    const resWord = won ? "Победа" : draw ? "Ничья" : "Поражение";
+    addNews(`${resWord} (${matchState.myGoals}:${matchState.oppGoals}). Награда: +${earnedCoins} 🪙 и +${earnedXP} XP.`);
+
+    document.getElementById('nav-tabs').style.display = 'grid';
+    openTab('career', document.querySelector('.nav-btn'));
+
+    if (game.matchInSeason >= 10) {
+        endSeason();
+    } else {
+        game.matchInSeason++;
+        if (Math.random() < 0.45) triggerRandomEvent();
+    }
+
+    saveGame();
+    renderAll();
+}
+
+function triggerRandomEvent() {
+    const ev = EVENTS_DATA[Math.floor(Math.random() * EVENTS_DATA.length)];
+    const modal = document.getElementById('modal-content');
+    modal.innerHTML = `<div style="font-size:32px;margin-bottom:6px;">📰</div><h3 style="margin:0 0 8px;color:var(--accent-blue);">${ev.title}</h3><p style="font-size:13px;color:var(--text-muted);margin-bottom:14px;">${ev.text}</p><button class="btn btn-play" onclick='resolveEvent(${JSON.stringify(ev.optA)})'>${ev.optA.label}</button><button class="btn btn-secondary" onclick='resolveEvent(${JSON.stringify(ev.optB)})'>${ev.optB.label}</button>`;
+    document.getElementById('modal-overlay').style.display = 'flex';
+}
+
+function resolveEvent(opt) {
+    game.xp = Math.max(0, game.xp + (opt.xp || 0));
+    game.coins = Math.max(0, game.coins + (opt.coins || 0));
+    game.energy = Math.min(100, Math.max(0, game.energy + (opt.energy || 0)));
+    document.getElementById('modal-overlay').style.display = 'none';
+    saveGame();
+    renderAll();
+}
+
+function endSeason() {
+    const ovr = calcOVR();
+    let goldenBallWon = false;
+
+    if (game.seasonGoals >= 15 && ovr >= 85) {
+        unlockTrophy('golden_ball');
+        goldenBallWon = true;
+    }
+
+    game.age++;
+    game.season++;
+    game.matchInSeason = 1;
+    const goalsThisYear = game.seasonGoals;
+    game.seasonGoals = 0;
+
+    if (game.age >= 36) {
+        retireLegend(ovr);
+        return;
+    }
+
+    const modal = document.getElementById('modal-content');
+    const gbHtml = goldenBallWon ? '<br><b style="color:var(--accent-gold);">🌟 ВЫ ВЫИГРАЛИ ЗОЛОТОЙ МЯЧ!</b>' : '';
+modal.innerHTML = `<div style="font-size:36px;">📅</div><h3 style="margin:6px 0;color:var(--accent-lime);">СЕЗОН ЗАВЕРШЕН!</h3><p style="font-size:13px;color:var(--text-muted);line-height:1.5;">Вам исполнилось <b>${game.age} лет</b>.<br>Голов за сезон: <b style="color:white;">${goalsThisYear}</b>${gbHtml}</p><button class="btn btn-play" onclick="document.getElementById('modal-overlay').style.display='none';">Начать новый сезон</button>`;
+    document.getElementById('modal-overlay').style.display = 'flex';
+}
+
+function retireLegend(finalOvr) {
+    try {
+        const hof = JSON.parse(localStorage.getItem('legend_career_hof') || '[]');
+        hof.unshift({ name: game.name, pos: game.pos, ovr: finalOvr, goals: game.totalGoals, trophies: game.trophies.length });
+        localStorage.setItem('legend_career_hof', JSON.stringify(hof.slice(0, 5)));
+        localStorage.removeItem('legend_career_save');
+    } catch (e) {}
+
+    const modal = document.getElementById('modal-content');
+    modal.innerHTML = `<div style="font-size:40px;">🏛️</div><h2 style="margin:6px 0;color:var(--accent-gold);">КАРЬЕРА ЗАВЕРШЕНА!</h2><p style="font-size:13px;color:var(--text-muted);line-height:1.5;">В возрасте 36 лет <b>${game.name}</b> вешает бутсы на гвоздь и навсегда входит в <b>Зал Славы</b>!<br><br>Пиковый рейтинг: <b style="color:white;">${finalOvr} OVR</b><br>Всего голов: <b style="color:var(--accent-lime);">${game.totalGoals}</b> • Ассистов: <b>${game.totalAssists}</b><br>Трофеев: <b style="color:var(--accent-gold);">${game.trophies.length} / ${TROPHIES_DATA.length}</b></p><button class="btn btn-play" onclick="location.reload();">Создать нового игрока</button>`;
+    document.getElementById('modal-overlay').style.display = 'flex';
+}
+
+loadGame();
+</script> 
+</body>
+</html>
+    
+
+    
+
