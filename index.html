@@ -247,6 +247,8 @@ body {
 .div-tabs { display: flex; gap: 4px; margin-bottom: 10px; overflow-x: auto; }
 .div-tab { padding: 6px 10px; background: var(--bg-dark); border: 1px solid #334155; color: var(--text-muted); border-radius: 8px; font-size: 11px; font-weight: 700; cursor: pointer; white-space: nowrap; }
 .div-tab.active { background: var(--accent-blue); color: #090d16; border-color: var(--accent-blue); } 
+.tut-highlight { position: relative; z-index: 60 !important; box-shadow: 0 0 0 4px #facc15, 0 0 25px rgba(250, 204, 21, 0.85) !important; border-radius: 12px; animation: pulseTut 1.2s infinite; }
+@keyframes pulseTut { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.02); } }
         </style>
         <script src="/games/sdk/v2"></script>
 </head>
@@ -335,7 +337,7 @@ body {
                 <h3 id="ui-club-name">ФК «Искра»</h3>
                 <div class="hero-meta">
                     Рейт клуба: <b id="ui-club-ovr" style="color:white;">52</b> • ЗП: <b id="ui-salary" style="color:var(--accent-gold);">120</b><br>
-                    Стоимость игрока: <b id="ui-value" style="color:var(--accent-lime);">50 тыс.</b><br>
+                    Стоимость игрока: <b id="ui-value" style="color:var(--accent-lime);">50 тыс.</b> • Тренер: <b id="ui-trust" style="color:#38bdf8;">50% (Замена)</b><br>
                     Сезон <b id="ui-season">1</b> (Тур <b id="ui-match-in-season">1</b>/10) • Голы: <b id="ui-goals">0</b>
                 </div>
                 <div class="mini-stats-grid">
@@ -372,10 +374,10 @@ body {
                 </div>
 
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px;">
-                    <button class="btn btn-secondary" onclick="restPlayer()" style="margin:0; font-size:12px;">🛌 Отдых (+35%)</button>
+                   
                     <button class="btn btn-ad" onclick="watchAdEnergy()" style="margin:0; font-size:12px;">📺 Энергетик (100%)</button>
+                                         <button class="btn btn-secondary" id="btn-rest" onclick="restPlayer()" style="margin:0; font-size:11px;">🛌 Отдых (Пропуск тура)</button>
                 </div>
-
                 <div style="font-size: 11px; font-weight: 800; color: var(--text-muted); margin-bottom: 4px;">ЛЕНТА СПОРТИВНЫХ НОВОСТЕЙ</div>
                 <div class="news-feed" id="news-feed"></div>
             </div>
@@ -392,6 +394,8 @@ body {
                 <div id="staff-list"></div>
                 <div style="font-size: 12px; font-weight: 800; color: var(--accent-gold); margin: 10px 0 6px 0;">ЭКИПИРОВКА (БУТСЫ)</div>
                 <div id="boots-shop-list"></div>
+                <button class="btn btn-secondary" style="margin-top: 14px; border-color: var(--accent-gold); color: var(--accent-gold);" onclick="openTab('career', document.querySelector('.nav-btn')); showTutorial(1);">🤨 Инструктаж от Дона Карло</button>
+                <button class="btn btn-secondary" style= "margin-top: 6px; border-color: #ef4444; color: #fca5a5;" onclick="confirmNewCareer()">🔄 Начать новую карьеру</button>
             </div>
 
             <!-- Вкладка 4: Клубы -->
@@ -544,6 +548,7 @@ let game = {
     age: 17,
     season: 1,
     matchInSeason: 1,
+    coachTrust: 50,
     seasonGoals: 0,
     totalGoals: 0,
     totalAssists: 0,
@@ -631,6 +636,7 @@ function createCareer() {
         age: 17,
         season: 1,
         matchInSeason: 1,
+        coachTrust: 50, 
         seasonGoals: 0,
         totalGoals: 0,
         totalAssists: 0,
@@ -643,6 +649,7 @@ function createCareer() {
     document.getElementById('screen-create').classList.remove('active');
     document.getElementById('main-game').style.display = 'flex';
     addNews(`Контракт подписан! Вы начинаете карьеру в клубе ${CLUBS[0].name}.`);
+    showTutorial(1);
     saveGame();
     renderAll();
 }
@@ -708,6 +715,11 @@ function renderAll() {
     document.getElementById('ui-season').innerText = game.season;
     document.getElementById('ui-match-in-season').innerText = game.matchInSeason;
     document.getElementById('ui-goals').innerText = game.totalGoals;
+        const trust = game.coachTrust ?? 50;
+    const roleText = trust >= 65 ? "Основа" : trust >= 30 ? "Замена" : "Резерв";
+    const trustEl = document.getElementById('ui-trust');
+    trustEl.innerText = `${trust}% (${roleText})`;
+    trustEl.style.color = trust >= 65 ? "var(--accent-lime)" : trust >= 30 ? "#38bdf8" : "#f87171";
 
     ['pac', 'sho', 'pas', 'dri', 'def', 'phy'].forEach(k => {
         document.getElementById('s-' + k).innerText = game.stats[k];
@@ -818,7 +830,7 @@ function renderClubs() {
 function signClub(id) {
     const c = CLUBS[id];
 if (calcOVR() >= c.reqOvr && game.coins >= c.fee) {
-        game.coins -= c.fee; game.clubId = id;
+        game.coins -= c.fee; game.clubId = id; game.coachTrust = 45;
         if (c.div === 4) unlockTrophy('top_league');
         addNews(`ГРОМКИЙ ТРАНСФЕР! Вы подписали контракт с клубом ${c.name}!`);
         saveGame(); renderAll();
@@ -833,12 +845,34 @@ function renderTrophies() {
 }
 
 function restPlayer() {
-    const gain = 35 + game.staff.physio * 5;
+    const gain = 55 + game.staff.physio * 5;
     game.energy = Math.min(100, game.energy + gain);
-    addNews(`Восстановительная тренировка и массаж (+${gain}% энергии).`);
-    saveGame(); renderAll();
-}
 
+    const club = CLUBS[game.clubId];
+    const halfSalary = Math.round((club.salary * (1 + game.staff.agent * 0.2)) * 0.5);
+    game.coins += halfSalary;
+
+    const isImportant = game.matchInSeason === 5 || game.matchInSeason === 10;
+    let trustMsg = "";
+    if (isImportant) {
+        game.coachTrust = Math.max(0, (game.coachTrust ?? 50) - 10);
+        trustMsg = " Дон Карло в ярости из-за пропуска важного матча (-10% доверия)!";
+    } else if (game.energy - gain > 40) {
+        game.coachTrust = Math.max(0, (game.coachTrust ?? 50) - 3);
+        trustMsg = " Тренер недоволен, что вы отдыхаете полным сил (-3% доверия).";
+    }
+
+    const simRes = Math.random() < 0.5 ? "победила" : "сыграла вничью";
+    addNews(`🛌 Вы пропустили тур ради отдыха (+${gain}% энергии, +${halfSalary} 🪙). Команда ${simRes} без вас.${trustMsg}`);
+
+    if (game.matchInSeason >= 10) {
+        endSeason();
+    } else {
+        game.matchInSeason++;
+    }
+    saveGame();
+    renderAll();
+}
 function watchAdEnergy() {
     if (ysdk && ysdk.adv) {
         ysdk.adv.showRewardedVideo({
@@ -859,30 +893,49 @@ let matchState = {
     isDerby: false, isCupFinal: false, isPenaltyShootout: false,
     penRound: 1, penMy: 0, penOpp: 0
 };
-
 function startMatch() {
     const energyCost = Math.max(10, 20 - game.staff.physio * 2);
     if (game.energy < energyCost) return;
-
     game.energy -= energyCost;
+
+    const trust = game.coachTrust ?? 50;
+    let isSub = false;
+    let episodesCount = 3;
+
+    if (trust >= 65) {
+        episodesCount = Math.floor(Math.random() * 3) + 3;
+    } else if (trust >= 30) {
+        isSub = true;
+        episodesCount = Math.floor(Math.random() * 2) + 1;
+    } else {
+        isSub = true;
+        episodesCount = Math.random() < 0.65 ? 1 : 0;
+    }
+
     matchState = {
-        episode: 1, maxEpisodes: 2, myGoals: 0,
+        episode: 1, maxEpisodes: episodesCount, myGoals: 0,
         oppGoals: Math.random() < 0.55 ? 1 : 0,
         actionType: 'shot', sector: 0, needlePos: 0, needleDir: 1,
         greenLeft: 35, greenWidth: 25, timer: null,
         isDerby: game.matchInSeason === 5,
         isCupFinal: game.matchInSeason === 10,
         isPenaltyShootout: false,
-        penRound: 1, penMy: 0, penOpp: 0
+        penRound: 1, penMy: 0, penOpp: 0,
+        isSub: isSub, isDefenseTurn: false
     };
+
+    if (episodesCount === 0) {
+        matchState.oppGoals = Math.floor(Math.random() * 2) + 1;
+        addNews("🪑 Дон Карло оставил вас на скамейке запасных на весь матч. Тренируйтесь усерднее!");
+        finalizeMatch();
+        return;
+    }
 
     document.getElementById('nav-tabs').style.display = 'none';
     openTab('match-live', null);
-
     document.getElementById('live-match-title').innerText =
-        matchState.isCupFinal ? "🏆 ФИНАЛ КУБКА СЕЗОНА" :
-        matchState.isDerby ? "🔥 ПРИНЦИПИАЛЬНОЕ ДЕРБИ" : "⚽ МАТЧ ЧЕМПИОНАТА";
-
+        (matchState.isSub ? "🔄 ВЫХОД НА ЗАМЕНУ • " : "⭐ СТАРТОВЫЙ СОСТАВ • ") +
+        (matchState.isCupFinal ? "ФИНАЛ КУБКА" : matchState.isDerby ? "ДЕРБИ" : "ЧЕМПИОНАТ");
     prepareEpisode();
 }
 
@@ -891,29 +944,52 @@ function prepareEpisode() {
     document.getElementById('step-tactic').style.display = 'block';
     document.getElementById('step-minigame').style.display = 'none';
 
-    const texts = [
-        `Момент ${matchState.episode}/${matchState.maxEpisodes} (34-я минута): Быстрая контратака вашей команды! Ваше решение?`,
-        `Момент ${matchState.episode}/${matchState.maxEpisodes} (81-я минута): Решающий штурм ворот соперника! Как сыграете?`
-    ];
-    document.getElementById('live-situation').innerText = texts[matchState.episode - 1];
+    const startMin = matchState.isSub ? 62 : 12;
+    const minute = Math.min(90, startMin + Math.floor((88 - startMin) * (matchState.episode / matchState.maxEpisodes)));
+
+    const defChance = game.pos === 'CB' ? 0.7 : 0.15;
+    matchState.isDefenseTurn = Math.random() < defChance;
+
+    const tacticBox = document.getElementById('step-tactic');
+    if (matchState.isDefenseTurn) {
+        document.getElementById('live-situation').innerText =
+            `Момент ${matchState.episode}/${matchState.maxEpisodes} (${minute}-я мин.): ⚠️ Опасная атака соперника на ваши ворота! Ваши действия?`;
+        tacticBox.innerHTML = `
+            <button class="btn btn-play" onclick="chooseAction('tackle')">🛡️ Пойти в жесткий подкат</button>
+            <button class="btn btn-ad" onclick="chooseAction('intercept')">⚡ Перехватить передачу</button>
+            <button class="btn btn-secondary" onclick="chooseAction('header')">🧱 Вынести мяч головой</button>
+        `;
+    } else {
+        const prefix = matchState.isSub && matchState.episode === 1 ? "Вы вышли на замену! " : "";
+        document.getElementById('live-situation').innerText =
+            `${prefix}Момент ${matchState.episode}/${matchState.maxEpisodes} (${minute}-я мин.): Ваша команда в атаке! Ваше решение?`;
+        tacticBox.innerHTML = `
+            <button class="btn btn-play" onclick="chooseAction('shot')">🎯 Пробить по воротам</button>
+            <button class="btn btn-ad" onclick="chooseAction('pass')">👟 Отдать скрытый пас</button>
+            <button class="btn btn-secondary" onclick="chooseAction('dribble')">⚡ Пойти в сольный проход</button>
+        `;
+    }
 }
 
 function chooseAction(type) {
     matchState.actionType = type;
     document.getElementById('step-tactic').style.display = 'none';
     document.getElementById('step-minigame').style.display = 'block';
-
     const secBox = document.getElementById('sector-buttons');
     if (type === 'shot') {
         secBox.style.display = 'grid';
         document.getElementById('live-situation').innerText = "Выберите угол ворот и поймайте зеленую зону шкалы!";
     } else {
         secBox.style.display = 'none';
-        document.getElementById('live-situation').innerText =
-type === 'pass' ? "Остановите бегунок в зеленой зоне, чтобы вырезать идеальный пас!" :
-            "Поймайте тайминг в зеленой зоне, чтобы обыграть защитника на скорости!";
+        const hints = {
+            pass: "Остановите бегунок в зеленой зоне, чтобы вырезать идеальный пас!",
+            dribble: "Поймайте тайминг в зеленой зоне, чтобы обыграть защитника!",
+            tackle: "Поймайте зеленую зону, чтобы чисто выбить мяч в подкате!",
+            intercept: "Остановите бегунок в зеленой зоне, чтобы перехватить пас!",
+            header: "Поймайте тайминг, чтобы выиграть верховую дуэль!"
+        };
+        document.getElementById('live-situation').innerText = hints[type] || "Поймайте зеленую зону!";
     }
-
     launchTimingBar(type);
 }
 
@@ -925,21 +1001,22 @@ function pickSector(idx, btn) {
 
 function launchTimingBar(type) {
     const club = CLUBS[game.clubId];
-    const statVal = type === 'shot' ? game.stats.sho : type === 'pass' ? game.stats.pas : game.stats.dri;
-    const bootBonus = game.bootsId * 5;
+    let statVal = game.stats.sho;
+    if (type === 'pass') statVal = game.stats.pas;
+    else if (type === 'dribble') statVal = game.stats.dri;
+    else if (type === 'tackle' || type === 'intercept') statVal = game.stats.def;
+    else if (type === 'header') statVal = game.stats.phy;
 
+    const bootBonus = game.bootsId * 5;
     const width = Math.min(48, Math.max(14, 16 + (statVal - club.ovr) * 0.8 + bootBonus));
     const left = Math.floor(Math.random() * (85 - width)) + 7;
-
     matchState.greenLeft = left;
     matchState.greenWidth = width;
     matchState.needlePos = 0;
     matchState.needleDir = 1;
-
     const gEl = document.getElementById('timing-green');
     gEl.style.left = left + '%';
     gEl.style.width = width + '%';
-
     clearInterval(matchState.timer);
     const speed = 2.1 + club.div * 0.25;
     matchState.timer = setInterval(() => {
@@ -953,40 +1030,50 @@ function executeTiming() {
     clearInterval(matchState.timer);
     const hit = matchState.needlePos >= matchState.greenLeft &&
                 matchState.needlePos <= (matchState.greenLeft + matchState.greenWidth);
-
     if (matchState.isPenaltyShootout) {
         handlePenaltyShot(hit);
         return;
     }
 
-    const keeperGuessed = matchState.actionType === 'shot' && (Math.floor(Math.random() * 4) === matchState.sector);
-
-    if (hit && !keeperGuessed) {
-        matchState.myGoals++;
-        if (matchState.actionType === 'pass') {
-            game.totalAssists++;
-            showToast("👟 ГЕНИАЛЬНЫЙ ПАС! Партнер замыкает передачу в пустые ворота!");
+    if (matchState.isDefenseTurn) {
+        if (hit) {
+            game.coachTrust = Math.min(100, (game.coachTrust ?? 50) + 5);
+            showToast("🛡️ БРАВО! Вы блестяще сыграли в обороне и спасли команду!");
         } else {
-            game.totalGoals++;
-            game.seasonGoals++;
-            unlockTrophy('first_goal');
-            if (game.totalGoals >= 100) unlockTrophy('century');
-            showToast("⚽ ГООООЛ! Мяч влетает точно в сетку!");
+            matchState.oppGoals++;
+            game.coachTrust = Math.max(0, (game.coachTrust ?? 50) - 6);
+            showToast("💔 Ошибка в защите! Соперник воспользовался моментом и забил гол...");
         }
-    } else if (hit && keeperGuessed) {
-        showToast("🧤 Вратарь угадал угол и спас свою команду!");
     } else {
-        showToast("❌ Неточный тайминг! Момент упущен.");
+        const keeperGuessed = matchState.actionType === 'shot' && (Math.floor(Math.random() * 4) === matchState.sector);
+        if (hit && !keeperGuessed) {
+            matchState.myGoals++;
+            game.coachTrust = Math.min(100, (game.coachTrust ?? 50) + 6);
+            if (matchState.actionType === 'pass') {
+                game.totalAssists++;
+                showToast("👟 ГЕНИАЛЬНЫЙ ПАС! Партнер замыкает передачу в пустые ворота!");
+            } else {
+                game.totalGoals++;
+                game.seasonGoals++;
+                unlockTrophy('first_goal');
+                if (game.totalGoals >= 100) unlockTrophy('century');
+                showToast("⚽ ГООООЛ! Мяч влетает точно в сетку!");
+            }
+        } else if (hit && keeperGuessed) {
+            showToast("🧤 Вратарь угадал угол и спас свою команду!");
+        } else {
+            game.coachTrust = Math.max(0, (game.coachTrust ?? 50) - 4);
+            showToast("❌ Неточный тайминг! Момент упущен.");
+        }
     }
 
     if (matchState.episode < matchState.maxEpisodes) {
         matchState.episode++;
-        setTimeout(prepareEpisode, 900);
+        setTimeout(prepareEpisode, 950);
     } else {
-        setTimeout(checkMatchEnd, 900);
+        setTimeout(checkMatchEnd, 950);
     }
 }
-
 function showToast(msg) {
     document.getElementById('live-situation').innerHTML = `<b style="color:var(--accent-gold);">${msg}</b>`;
     document.getElementById('live-score').innerText = `Вы ${matchState.myGoals} : ${matchState.oppGoals} Соперник`;
@@ -1127,7 +1214,84 @@ function retireLegend(finalOvr) {
     modal.innerHTML = `<div style="font-size:40px;">🏛️</div><h2 style="margin:6px 0;color:var(--accent-gold);">КАРЬЕРА ЗАВЕРШЕНА!</h2><p style="font-size:13px;color:var(--text-muted);line-height:1.5;">В возрасте 36 лет <b>${game.name}</b> вешает бутсы на гвоздь и навсегда входит в <b>Зал Славы</b>!<br><br>Пиковый рейтинг: <b style="color:white;">${finalOvr} OVR</b><br>Всего голов: <b style="color:var(--accent-lime);">${game.totalGoals}</b> • Ассистов: <b>${game.totalAssists}</b><br>Трофеев: <b style="color:var(--accent-gold);">${game.trophies.length} / ${TROPHIES_DATA.length}</b></p><button class="btn btn-play" onclick="location.reload();">Создать нового игрока</button>`;
     document.getElementById('modal-overlay').style.display = 'flex';
 }
+function confirmNewCareer() {
+    const modal = document.getElementById('modal-content');
+    modal.innerHTML = `<div style="font-size:34px;">🔄</div><h3 style="margin:6px 0;color:#f87171;">НАЧАТЬ ЗАНОВО?</h3><p style="font-size:13px;color:var(--text-muted);margin-bottom:14px;">Текущий прогресс этого футболиста будет сброшен, и вы вернетесь на экран создания игрока.</p><button class="btn btn-play" style="background:#ef4444;color:white;" onclick="localStorage.removeItem('legend_career_save'); location.reload();">Да, создать нового</button><button class="btn btn-secondary" onclick="document.getElementById('modal-overlay').style.display='none';">Отмена</button>`;
+    document.getElementById('modal-overlay').style.display = 'flex';
+}
+function clearTutHighlight() {
+    document.querySelectorAll('.tut-highlight').forEach(el => el.classList.remove('tut-highlight'));
+}
+function closeTutorial() {
+    clearTutHighlight();
+    const overlay = document.getElementById('modal-overlay');
+    overlay.style.background = 'rgba(9, 13, 22, 0.92)';
+    overlay.style.alignItems = 'center';
+    overlay.style.display = 'none';
+}
+function showTutorial(step) {
+    clearTutHighlight();
+    const overlay = document.getElementById('modal-overlay');
+    const modal = document.getElementById('modal-content');
+    overlay.style.background = 'rgba(9, 13, 22, 0.72)';
+    overlay.style.display = 'flex';
 
+    const steps = [
+        {
+            target: '.player-hero-section',
+            align: 'flex-end',
+            title: 'Дон Карло 🤨 (1/5)',
+            text: '«Чао, парень! Я твой главный тренер. У меня авторитет зарабатывают потом, а не прической. Пока ты на замене — докажи в деле, что достоин основы!»'
+        },
+        {
+            target: '#btn-start-match',
+            align: 'flex-start',
+            title: 'Дон Карло 🤨 (2/5)',
+            text: '«На поле всё решает доля секунды: останови бегунок в зеленой зоне. Бьешь — выбери угол. Защитник — стелись в подкате и перехватывай пасы!»'
+        },
+        {
+            target: '#ui-trust',
+            align: 'flex-end',
+            title: 'Дон Карло 🤨 (3/5)',
+            text: '«Доверие ниже 65% — выходишь на замену (1–2 момента). Забьешь или спасешь ворота — пробьешься в основу и получишь от 3 до 5 моментов за игру!»'
+        },
+        {
+            target: '#btn-rest',
+            align: 'flex-start',
+            title: 'Дон Карло 🤨 (4/5)',
+            text: '«Выдохся — жми «Отдых», но тур пройдет без тебя за ползарплаты и без XP. И даже не думай прогуливать Дерби или Финал Кубка — срежу доверие!»'
+        },
+        {
+            target: '#nav-tabs',
+            align: 'flex-end',
+            title: 'Дон Карло 🤨 (5/5)',
+            text: '«Качай навыки за XP, покупай бутсы и нанимай штаб. А как перерастешь наш клуб — подписывай контракт в «Клубах» и покоряй Элиту. На разминку!»'
+        }
+    ];
+
+    const s = steps[step - 1];
+    if (!s) { closeTutorial(); return; }
+
+    const el = document.querySelector(s.target);
+    if (el) el.classList.add('tut-highlight');
+    overlay.style.alignItems = s.align;
+
+    const isLast = step === steps.length;
+    modal.innerHTML = `
+        <div style="display:flex; align-items:center; gap:10px; text-align:left; margin-bottom:10px;">
+            <div style="font-size:34px; background:#0f172a; padding:6px 10px; border-radius:12px; border:1px solid var(--accent-gold);">👔</div>
+            <div>
+                <div style="font-weight:900; font-size:14px; color:var(--accent-gold);">${s.title}</div>
+                <div style="font-size:11px; color:var(--text-muted);">Главный тренер</div>
+            </div>
+        </div>
+        <p style="font-size:13px; color:var(--text-main); line-height:1.45; text-align:left; margin:0 0 14px 0;">${s.text}</p>
+        <div style="display:grid; grid-template-columns: 1fr 2fr; gap:8px;">
+            <button class="btn btn-secondary" style="margin:0; font-size:12px;" onclick="closeTutorial()">Пропустить</button>
+            <button class="btn btn-play" style="margin:0; font-size:13px;" onclick="${isLast ? 'closeTutorial()' : `showTutorial(${step + 1})`}">${isLast ? '⚽ На поле!' : 'Дальше →'}</button>
+        </div>
+    `;
+}
 loadGame();
 </script> 
 </body>
