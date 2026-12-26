@@ -58,7 +58,7 @@ body {
 
 .top-bar {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(5, 1fr);
     gap: 6px;
     background: var(--bg-dark);
     padding: 10px 8px;
@@ -249,6 +249,24 @@ body {
 .div-tab.active { background: var(--accent-blue); color: #090d16; border-color: var(--accent-blue); } 
 .tut-highlight { position: relative; z-index: 60 !important; box-shadow: 0 0 0 4px #facc15, 0 0 25px rgba(250, 204, 21, 0.85) !important; border-radius: 12px; animation: pulseTut 1.2s infinite; }
 @keyframes pulseTut { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.02); } }
+/* Стили 7 анимированных мини-игр */
+.mg-arena { position: relative; width: 100%; height: 165px; background: rgba(6, 78, 59, 0.65); border: 2px solid rgba(255,255,255,0.35); border-radius: 14px; overflow: hidden; margin: 10px 0; }
+.mg-goal-frame { position: absolute; top: 12px; left: 10%; width: 80%; height: 95px; border: 4px solid #ffffff; border-bottom: none; background: repeating-linear-gradient(45deg, rgba(255,255,255,0.08) 0, rgba(255,255,255,0.08) 6px, transparent 6px, transparent 12px); }
+.mg-keeper { position: absolute; bottom: 0; font-size: 30px; transition: left 0.25s ease, transform 0.25s ease; transform: translateX(-50%); }
+.mg-target { position: absolute; width: 38px; height: 38px; border-radius: 50%; background: radial-gradient(circle, #facc15 20%, rgba(239,68,68,0.85) 100%); border: 2px solid white; display: flex; align-items: center; justify-content: center; font-size: 18px; cursor: pointer; transform: translate(-50%, -50%); animation: pulseTarget 0.6s infinite; box-shadow: 0 0 15px #facc15; }
+@keyframes pulseTarget { 0%, 100% { transform: translate(-50%, -50%) scale(1); } 50% { transform: translate(-50%, -50%) scale(1.18); } }
+.mg-ball { position: absolute; font-size: 24px; transition: all 0.35s cubic-bezier(0.2, 0.8, 0.3, 1); transform: translate(-50%, -50%); pointer-events: none; z-index: 10; }
+.mg-mate { position: absolute; width: 42px; height: 42px; border-radius: 50%; background: #1e293b; border: 2px solid #94a3b8; color: white; font-weight: 900; font-size: 13px; display: flex; align-items: center; justify-content: center; cursor: pointer; transform: translate(-50%, -50%); transition: 0.2s; }
+.mg-mate.active { background: #22c55e; border-color: #fef08a; color: #052e16; box-shadow: 0 0 18px #4ade80; transform: translate(-50%, -50%) scale(1.15); }
+.mg-mate.done { background: #38bdf8; border-color: white; color: #090d16; }
+.mg-lane-grid { display: grid; grid-template-columns: repeat(3, 1fr); height: 100%; }
+.mg-lane { border-right: 1px dashed rgba(255,255,255,0.2); position: relative; }
+.mg-lane:last-child { border-right: none; }
+.mg-intercept-zone { position: absolute; left: 36%; width: 28%; top: 0; bottom: 0; background: rgba(250, 204, 21, 0.2); border-left: 2px dashed #facc15; border-right: 2px dashed #facc15; }
+.mg-jump-bar { width: 26px; height: 125px; background: #090d16; border: 2px solid white; border-radius: 13px; position: relative; overflow: hidden; margin: 0 auto; }
+.mg-jump-fill { position: absolute; bottom: 0; width: 100%; background: linear-gradient(0deg, #38bdf8, #a3e635); transition: height 0.1s; }
+.mg-timer-wrap { width: 100%; height: 8px; background: #090d16; border-radius: 4px; overflow: hidden; margin-bottom: 6px; border: 1px solid rgba(255,255,255,0.2); }
+.mg-timer-fill { height: 100%; width: 100%; background: linear-gradient(90deg, #ef4444, #facc15, #22c55e); }
         </style>
         <script src="/games/sdk/v2"></script>
 </head>
@@ -315,6 +333,7 @@ body {
             <div class="res-item res-xp"><span>Опыт (XP)</span><strong id="ui-xp">150</strong></div>
             <div class="res-item res-energy"><span>Энергия</span><strong id="ui-energy">100%</strong></div>
             <div class="res-item res-age"><span>Возраст</span><strong id="ui-age">17 л.</strong></div>
+             <div class="res-item" style="cursor:pointer;" onclick="toggleSound()"><span>Звук</span><strong id="ui-sound">🔊</strong></div>
         </div>
 
         <!-- Карточка игрока в стиле EA FC -->
@@ -385,10 +404,9 @@ body {
                     <button class="btn btn-play" id="btn-start-match" onclick="startMatch()" style="margin-bottom:0;">▶ Выйти на поле</button>
                 </div>
 
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px;">
-                   
-                    <button class="btn btn-ad" onclick="watchAdEnergy()" style="margin:0; font-size:12px;">📺 Энергетик (100%)</button>
-                                         <button class="btn btn-secondary" id="btn-rest" onclick="restPlayer()" style="margin:0; font-size:11px;">🛌 Отдых (Пропуск тура)</button>
+                                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px;">
+                    <button class="btn btn-ad" id="btn-ad-energy" onclick="watchAdEnergy()" style="margin:0; font-size:12px;">📺 Энергетик (100%)</button>
+                    <button class="btn btn-secondary" id="btn-rest" onclick="restPlayer()" style="margin:0; font-size:11px;">🛌 Отдых (Пропуск тура)</button>
                 </div>
                 <div style="font-size: 11px; font-weight: 800; color: var(--text-muted); margin-bottom: 4px;">ЛЕНТА СПОРТИВНЫХ НОВОСТЕЙ</div>
                 <div class="news-feed" id="news-feed"></div>
@@ -406,8 +424,12 @@ body {
                 <div id="staff-list"></div>
                 <div style="font-size: 12px; font-weight: 800; color: var(--accent-gold); margin: 10px 0 6px 0;">ЭКИПИРОВКА (БУТСЫ)</div>
                 <div id="boots-shop-list"></div>
-                <button class="btn btn-secondary" style="margin-top: 14px; border-color: var(--accent-gold); color: var(--accent-gold);" onclick="openTab('career', document.querySelector('.nav-btn')); showTutorial(1);">🤨 Инструктаж от Дона Карло</button>
-                <button class="btn btn-secondary" style= "margin-top: 6px; border-color: #ef4444; color: #fca5a5;" onclick="confirmNewCareer()">🔄 Начать новую карьеру</button>
+                <button class="btn btn-secondary" style="margin-top: 14px; border-color: var(--accent-gold); color: var(--accent-gold);" onclick="openTab('career', document.querySelector('.nav-btn')); showTutorial(1);">🤨 Общий инструктаж (Дон Карло)</button>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px;">
+                    <button class="btn btn-secondary" style="margin:0; font-size:11px; border-color: var(--accent-lime); color: var(--accent-lime);" onclick="showRoleCoach('attack', 1)">⚡ Тренер атаки</button>
+                    <button class="btn btn-secondary" style="margin:0; font-size:11px; border-color: var(--accent-blue); color: var(--accent-blue);" onclick="showRoleCoach('defense', 1)">🛡️ Тренер защиты</button>
+                </div>
+                <button class="btn btn-secondary" style="margin-top: 6px; border-color: #ef4444; color: #fca5a5;" onclick="confirmNewCareer()">🔄 Начать новую карьеру</button>
             </div>
 
             <!-- Вкладка 4: Клубы -->
@@ -418,6 +440,7 @@ body {
 
             <!-- Вкладка 5: Трофеи -->
             <div id="tab-trophies" class="screen">
+                <button class="btn btn-ad" style="margin-bottom: 10px;" onclick="openLeaderboard()">📊 Таблица лидеров (ТОП бомбардиров)</button>
                 <div class="trophy-grid" id="trophy-grid"></div>
             </div>
 
@@ -434,19 +457,26 @@ body {
                         <button class="btn btn-secondary" onclick="chooseAction('dribble')">⚡ Пойти в сольный проход</button>
                     </div>
 
-                    <div id="step-minigame" style="display: none;">
-                        <div class="goal-sectors" id="sector-buttons">
-<button class="sector-btn chosen" onclick="pickSector(0, this)">↖️ Левый угол</button>
-                            <button class="sector-btn" onclick="pickSector(1, this)">⬆️ По центру</button>
-                            <button class="sector-btn" onclick="pickSector(2, this)">↗️ Правый угол</button>
+                                       <div id="step-minigame" style="display: none;">
+                        <div id="mg-dynamic-box"></div>
+                        <div id="mg-penalty-box" style="display: none;">
+                            <div class="mg-arena" style="height: 125px;">
+                                <div class="mg-goal-frame" style="height: 85px;">
+                                    <div class="mg-keeper" id="pen-keeper" style="left: 50%;">🧤</div>
+                                </div>
+                                <div class="mg-ball" id="pen-ball" style="left: 50%; top: 88%;">⚽</div>
+                            </div>
+                            <div class="goal-sectors" id="sector-buttons">
+                                <button class="sector-btn chosen" onclick="pickSector(0, this)">↖️ Левый угол</button>
+                                <button class="sector-btn" onclick="pickSector(1, this)">⬆️ По центру</button>
+                                <button class="sector-btn" onclick="pickSector(2, this)">↗️ Правый угол</button>
+                            </div>
+                            <div class="timing-track">
+                                <div class="timing-green" id="timing-green"></div>
+                                <div class="timing-needle" id="timing-needle"></div>
+                            </div>
+                            <button class="btn btn-play" onclick="executeTiming()">🔥 ПРОБИТЬ ПЕНАЛЬТИ!</button>
                         </div>
-
-                        <div class="timing-track">
-                            <div class="timing-green" id="timing-green"></div>
-                            <div class="timing-needle" id="timing-needle"></div>
-                        </div>
-
-                        <button class="btn btn-play" onclick="executeTiming()">🔥 ВЫПОЛНИТЬ!</button>
                     </div>
                 </div>
             </div>
@@ -581,13 +611,97 @@ let game = {
     trophies: []
 };
 
+let soundEnabled = true;
+let audioCtx = null;
+
+function toggleSound() {
+    soundEnabled = !soundEnabled;
+    document.getElementById('ui-sound').innerText = soundEnabled ? '🔊' : '🔇';
+    if (soundEnabled) playSound('click');
+}
+
+function playSound(type) {
+    if (!soundEnabled) return;
+    try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const now = audioCtx.currentTime;
+
+        if (type === 'click') {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(520, now);
+            osc.frequency.exponentialRampToValueAtTime(280, now + 0.06);
+            gain.gain.setValueAtTime(0.08, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+            osc.connect(gain); gain.connect(audioCtx.destination);
+            osc.start(now); osc.stop(now + 0.06);
+        } else if (type === 'whistle') {
+            [0, 0.16].forEach((offset, idx) => {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(2850, now + offset);
+                osc.frequency.linearRampToValueAtTime(3100, now + offset + (idx === 0 ? 0.11 : 0.28));
+                gain.gain.setValueAtTime(0.12, now + offset);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + offset + (idx === 0 ? 0.12 : 0.3));
+                osc.connect(gain); gain.connect(audioCtx.destination);
+                osc.start(now + offset); osc.stop(now + offset + (idx === 0 ? 0.12 : 0.3));
+            });
+        } else if (type === 'kick') {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(160, now);
+            osc.frequency.exponentialRampToValueAtTime(42, now + 0.14);
+            gain.gain.setValueAtTime(0.22, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+            osc.connect(gain); gain.connect(audioCtx.destination);
+            osc.start(now); osc.stop(now + 0.14);
+        } else if (type === 'goal') {
+            [523.25, 659.25, 783.99, 1046.50].forEach((freq, i) => {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(freq, now + i * 0.08);
+                gain.gain.setValueAtTime(0.14, now + i * 0.08);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.35);
+                osc.connect(gain); gain.connect(audioCtx.destination);
+                osc.start(now + i * 0.08); osc.stop(now + i * 0.08 + 0.35);
+            });
+        } else if (type === 'miss') {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(190, now);
+            osc.frequency.linearRampToValueAtTime(95, now + 0.28);
+            gain.gain.setValueAtTime(0.1, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+            osc.connect(gain); gain.connect(audioCtx.destination);
+            osc.start(now); osc.stop(now + 0.28);
+        } else if (type === 'coin') {
+            [987.77, 1318.51].forEach((freq, i) => {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(freq, now + i * 0.07);
+                gain.gain.setValueAtTime(0.1, now + i * 0.07);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.07 + 0.2);
+                osc.connect(gain); gain.connect(audioCtx.destination);
+                osc.start(now + i * 0.07); osc.stop(now + i * 0.07 + 0.2);
+            });
+        }
+    } catch (e) {}
+}
+
 if (typeof YaGames !== 'undefined') {
     YaGames.init().then(_sdk => {
         ysdk = _sdk;
         ysdk.features.LoadingAPI?.ready();
+        renderAll();
     }).catch(() => {});
 }
-
 function saveGame() {
     try { localStorage.setItem('legend_career_save', JSON.stringify(game)); } catch (e) {}
 }
@@ -786,6 +900,12 @@ function renderAll() {
     const energyCost = Math.max(10, 20 - game.staff.physio * 2);
     document.getElementById('btn-start-match').disabled = game.energy < energyCost;
         document.getElementById('ui-energy-cost').innerText = `Энергия: -${energyCost}%`;
+     const adBtn = document.getElementById('btn-ad-energy');
+    if (adBtn) {
+        const canShowAd = Boolean(ysdk && ysdk.adv && typeof ysdk.adv.showRewardedVideo === 'function');
+        adBtn.disabled = !canShowAd || game.energy >= 100;
+        adBtn.innerText = canShowAd ? "📺 Энергетик (100%)" : "📺 Реклама недоступна";
+    }
 
     renderUpgrades();
     renderStaffAndBoots();
@@ -793,8 +913,9 @@ function renderAll() {
     renderTrophies();
 }
 
-function openTab(tabId, btn) {
-    document.querySelectorAll('.content-area .screen').forEach(s => s.classList.remove('active'));
+              function openTab(tabId, btn) {
+    playSound('click');
+    document.querySelectorAll('.content-area .screen').forEach(s => s.classList.remove('active'));    
     document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
     document.getElementById('tab-' + tabId).classList.add('active');
     if (btn) btn.classList.add('active');
@@ -815,7 +936,7 @@ const cost = Math.round(35 + Math.pow(Math.max(1, val - 44), 1.45) * 6);
 
 function upgradeStat(key, cost) {
     if (game.xp >= cost && game.stats[key] < 99) {
-        game.xp -= cost; game.stats[key]++; saveGame(); renderAll();
+        game.xp -= cost; game.stats[key]++; playSound('coin'); saveGame(); renderAll();
     }
 }
 
@@ -838,7 +959,7 @@ function buyStaff(id, cost) {
     if (game.coins >= cost) {
         game.coins -= cost; game.staff[id]++;
         addNews(`Вы наняли специалиста: ${STAFF_DATA.find(x => x.id === id).name}!`);
-        saveGame(); renderAll();
+        playSound('coin'); saveGame(); renderAll();
     }
 }
 
@@ -848,6 +969,7 @@ function handleBoot(id) {
     else if (game.coins >= b.cost) {
         game.coins -= b.cost; game.ownedBoots.push(id); game.bootsId = id;
         addNews(`Куплены новые бутсы: «${b.name}»!`);
+        playSound('coin'); 
     }
     saveGame(); renderAll();
 }
@@ -870,7 +992,7 @@ if (calcOVR() >= c.reqOvr && game.coins >= c.fee) {
         game.coins -= c.fee; game.clubId = id; game.coachTrust = 45;
         if (c.div === 4) unlockTrophy('top_league');
         addNews(`ГРОМКИЙ ТРАНСФЕР! Вы подписали контракт с клубом ${c.name}!`);
-        saveGame(); renderAll();
+        playSound('coin'); saveGame(); renderAll();
     }
 }
 
@@ -911,18 +1033,35 @@ function restPlayer() {
     renderAll();
 }
 function watchAdEnergy() {
-    if (ysdk && ysdk.adv) {
-        ysdk.adv.showRewardedVideo({
-            callbacks: {
-                onRewarded: () => { game.energy = 100; addNews("Энергия полностью восстановлена (100%)!"); saveGame(); renderAll(); },
-                onError: () =>{ addNews("Реклама сейчас недоступна, попробуйте позже."); }
-            }
-        });
-    } else {
-        game.energy = 100; addNews("Энергия полностью восстановлена (100%)!"); saveGame(); renderAll();
+    if (!ysdk || !ysdk.adv || typeof ysdk.adv.showRewardedVideo !== 'function') {
+        return;
     }
-}
+    const adBtn = document.getElementById('btn-ad-energy');
+    if (adBtn) adBtn.disabled = true;
+    const prevSound = soundEnabled;
 
+    ysdk.adv.showRewardedVideo({
+        callbacks: {
+            onOpen: () => {
+                soundEnabled = false;
+            },
+            onRewarded: () => {
+                game.energy = 100;
+                addNews("📺 Реклама просмотрена: энергия восстановлена до 100%!");
+                saveGame();
+            },
+            onClose: () => {
+                soundEnabled = prevSound;
+                renderAll();
+            },
+            onError: () => {
+                soundEnabled = prevSound;
+                addNews("Реклама сейчас не загрузилась, попробуйте позже.");
+                renderAll();
+            }
+        }
+    });
+}
 let matchState = {
     episode: 1, maxEpisodes: 2, myGoals: 0, oppGoals: 0,
     actionType: 'shot', sector: 0, needlePos: 0, needleDir: 1,
@@ -974,6 +1113,7 @@ function startMatch() {
 
     document.getElementById('nav-tabs').style.display = 'none';
     openTab('match-live', null);
+    playSound('whistle');
         if (matchState.isIntl) {
         const cObj = COUNTRIES.find(c => c.id === (game.country || "ru")) || COUNTRIES[0];
         document.getElementById('svg-jersey').setAttribute('fill', cObj.c1);
@@ -998,6 +1138,8 @@ function prepareEpisode() {
     matchState.isDefenseTurn = Math.random() < defChance;
 
     const tacticBox = document.getElementById('step-tactic');
+    if (matchState.isDefenseTurn && !game.seenDefCoach) { game.seenDefCoach = true; saveGame(); showRoleCoach('defense', 1); }
+    if (!matchState.isDefenseTurn && !game.seenAtkCoach) { game.seenAtkCoach = true; saveGame(); showRoleCoach('attack', 1); }
     if (matchState.isDefenseTurn) {
         document.getElementById('live-situation').innerText =
             `Момент ${matchState.episode}/${matchState.maxEpisodes} (${minute}-я мин.): ⚠️ Опасная атака соперника на ваши ворота! Ваши действия?`;
@@ -1022,22 +1164,205 @@ function chooseAction(type) {
     matchState.actionType = type;
     document.getElementById('step-tactic').style.display = 'none';
     document.getElementById('step-minigame').style.display = 'block';
-    const secBox = document.getElementById('sector-buttons');
-    if (type === 'shot') {
-        secBox.style.display = 'grid';
-        document.getElementById('live-situation').innerText = "Выберите угол ворот и поймайте зеленую зону шкалы!";
+    document.getElementById('mg-penalty-box').style.display = 'none';
+    const dynBox = document.getElementById('mg-dynamic-box');
+    dynBox.style.display = 'block';
+    dynBox.innerHTML = '';
+    clearInterval(matchState.timer);
+    clearTimeout(matchState.subTimer);
+    clearInterval(matchState.barTimer);
+
+    if (type === 'shot') startShotTargetGame();
+    else if (type === 'pass') startPassChainGame();
+    else if (type === 'dribble') startDribbleDodgeGame();
+    else if (type === 'intercept') startInterceptGame();
+    else if (type === 'tackle') startTackleLaneGame();
+    else if (type === 'header') startHeaderMashGame();
+}
+function startVisualTimer(duration) {
+    clearInterval(matchState.barTimer);
+    const start = Date.now();
+    matchState.barTimer = setInterval(() => {
+        const leftPct = Math.max(0, 100 - ((Date.now() - start) / duration) * 100);
+        const tf = document.getElementById('mg-tfill');
+        if (tf) tf.style.width = leftPct + '%';
+        if (leftPct <= 0) clearInterval(matchState.barTimer);
+    }, 30);
+}
+function finishEpisodeAction(success, customToast) {
+    clearInterval(matchState.timer);
+    clearTimeout(matchState.subTimer);
+    if (matchState.isDefenseTurn) {
+        if (success) {
+            playSound('goal');
+            game.coachTrust = Math.min(100, (game.coachTrust ?? 50) + 5);
+            showToast(customToast || "🛡️ БРАВО! Вы блестяще сыграли в обороне!");
+        } else {
+            playSound('miss');
+            matchState.oppGoals++;
+            game.coachTrust = Math.max(0, (game.coachTrust ?? 50) - 6);
+            showToast(customToast || "💔 Ошибка в защите! Соперник забил гол...");
+        }
     } else {
-        secBox.style.display = 'none';
-        const hints = {
-            pass: "Остановите бегунок в зеленой зоне, чтобы вырезать идеальный пас!",
-            dribble: "Поймайте тайминг в зеленой зоне, чтобы обыграть защитника!",
-            tackle: "Поймайте зеленую зону, чтобы чисто выбить мяч в подкате!",
-            intercept: "Остановите бегунок в зеленой зоне, чтобы перехватить пас!",
-            header: "Поймайте тайминг, чтобы выиграть верховую дуэль!"
-        };
-        document.getElementById('live-situation').innerText = hints[type] || "Поймайте зеленую зону!";
+        if (success) {
+            playSound('goal');
+            matchState.myGoals++;
+            game.coachTrust = Math.min(100, (game.coachTrust ?? 50) + 6);
+            if (matchState.actionType === 'pass') {
+                game.totalAssists++;
+                showToast(customToast || "👟 ГЕНИАЛЬНЫЙ ПАС! Партнер замыкает в пустые ворота!");
+            } else {
+                game.totalGoals++;
+                game.seasonGoals++;
+                unlockTrophy('first_goal');
+                if (game.totalGoals >= 100) unlockTrophy('century');
+                showToast(customToast || "⚽ ГООООЛ! Мяч влетает точно в сетку!");
+            }
+        } else {
+            playSound('miss');
+            game.coachTrust = Math.max(0, (game.coachTrust ?? 50) - 4);
+            showToast(customToast || "❌ Момент упущен!");
+        }
     }
-    launchTimingBar(type);
+    if (matchState.episode < matchState.maxEpisodes) {
+        matchState.episode++;
+        setTimeout(prepareEpisode, 1050);
+    } else {
+        setTimeout(checkMatchEnd, 1050);
+    }
+}
+
+// 1. УДАР: Мишень в воротах
+function startShotTargetGame() {
+    const club = CLUBS[game.clubId];
+    const reactTime = Math.min(1650, Math.max(850, 1150 + (game.stats.sho - club.ovr) * 14 + game.bootsId * 90));
+    document.getElementById('live-situation').innerText = "🎯 Тапните по золотой мишени в воротах, пока вратарь не закрыл угол!";
+    const box = document.getElementById('mg-dynamic-box');
+    box.innerHTML = `
+        <div class="mg-timer-wrap"><div class="mg-timer-fill" id="mg-tfill"></div></div>
+        <div class="mg-arena">
+            <div class="mg-goal-frame">
+                <div class="mg-keeper" id="shot-keeper" style="left:50%;">🧤</div>
+                <div class="mg-target" id="shot-target" style="left:20%; top:30%;">🎯</div>
+            </div>
+            <div class="mg-ball" id="shot-ball" style="left:50%; top:88%;">⚽</div>
+        </div>
+    `;
+    const spots = [
+        { x: 18, y: 26 }, { x: 82, y: 26 },
+        { x: 18, y: 72 }, { x: 82, y: 72 }, { x: 50, y: 24 }
+    ];
+    const spot = spots[Math.floor(Math.random() * spots.length)];
+    const target = document.getElementById('shot-target');
+    const keeper = document.getElementById('shot-keeper');
+    target.style.left = spot.x + '%';
+    target.style.top = spot.y + '%';
+    keeper.style.left = (spot.x > 50 ? 28 : 72) + '%';
+
+    let resolved = false;
+    target.onclick = () => {
+        if (resolved) return;
+        resolved = true;
+        playSound('kick');
+        const ball = document.getElementById('shot-ball');
+        ball.style.left = (10 + spot.x * 0.8) + '%';
+        ball.style.top = (12 + spot.y * 0.9) + 'px';
+        target.style.display = 'none';
+        finishEpisodeAction(true, "⚽ ГООООЛ! Вы прошили вратаря точным ударом в девятку!");
+    };
+
+    matchState.subTimer = setTimeout(() => {
+        if (resolved) return;
+        resolved = true;
+        keeper.style.left = spot.x + '%';
+        finishEpisodeAction(false, "🧤 Слишком долго целились — вратарь успел перекрыть угол!");
+    }, reactTime);
+    startVisualTimer(reactTime);
+}
+
+// 2. ПАС: Быстрая стенка 1 -> 2 -> 3
+function startPassChainGame() {
+    const club = CLUBS[game.clubId];
+    const timeLimit = Math.min(3600, Math.max(2100, 2600 + (game.stats.pas - club.ovr) * 22 + game.bootsId * 150));
+    document.getElementById('live-situation').innerText = "👟 Разыграйте «стенку»! Нажмите на партнеров 1 → 2 → 3!";
+    const box = document.getElementById('mg-dynamic-box');
+    box.innerHTML = `
+        <div class="mg-timer-wrap"><div class="mg-timer-fill" id="mg-tfill"></div></div>
+        <div class="mg-arena">
+            <div class="mg-mate active" id="mate-1" style="left:22%; top:65%;">1</div>
+            <div class="mg-mate" id="mate-2" style="left:52%; top:28%;">2</div>
+            <div class="mg-mate" id="mate-3" style="left:80%; top:62%;">3</div>
+            <div class="mg-ball" id="pass-ball" style="left:12%; top:85%;">⚽</div>
+        </div>
+    `;
+    let step = 1;
+    let resolved = false;
+    [1, 2, 3].forEach(num => {
+        const el = document.getElementById('mate-' + num);
+        el.onclick = () => {
+            if (resolved || num !== step) return;
+            playSound('kick');
+            el.classList.remove('active');
+            el.classList.add('done');
+            const ball = document.getElementById('pass-ball');
+            ball.style.left = el.style.left;
+            ball.style.top = el.style.top;
+            if (step < 3) {
+                step++;
+                document.getElementById('mate-' + step).classList.add('active');
+            } else {
+                resolved = true;
+                finishEpisodeAction(true, "👟 ГЕНИАЛЬНАЯ СТЕНКА! Три паса в одно касание — и мяч в сетке!");
+            }
+        };
+    });
+
+    matchState.subTimer = setTimeout(() => {
+        if (resolved) return;
+        resolved = true;
+        finishEpisodeAction(false, "❌ Защитники успели накрыть комбинацию! Не хватило скорости паса.");
+    }, timeLimit);
+    startVisualTimer(timeLimit);
+}
+
+// 3. ДРИБЛИНГ: Уклонение влево / вправо
+function startDribbleDodgeGame() {
+    const club = CLUBS[game.clubId];
+    const timeLimit = Math.min(1650, Math.max(850, 1150 + (game.stats.dri - club.ovr) * 14 + game.bootsId * 90));
+    const defDir = Math.random() < 0.5 ? 'left' : 'right';
+    const arrowText = defDir === 'left' ? '⬅️ Защитник бросается ВЛЕВО!' : 'Защитник бросается ВПРАВО! ➡️';
+    document.getElementById('live-situation').innerText = `⚡ ${arrowText} Уйдите в свободную сторону!`;
+    const box = document.getElementById('mg-dynamic-box');
+    box.innerHTML = `
+       <div class="mg-timer-wrap"><div class="mg-timer-fill" id="mg-tfill"></div></div> 
+        <div class="mg-arena" style="height:110px;">
+            <div id="drib-def" style="position:absolute; top:22px; left:${defDir === 'left' ? '28%' : '72%'}; transform:translateX(-50%); font-size:32px; transition:0.3s;">🛡️</div>
+            <div id="drib-me" style="position:absolute; bottom:12px; left:50%; transform:translateX(-50%); font-size:30px; transition:0.25s;">🏃‍♂️⚽</div>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+            <button class="btn btn-play" style="margin:0;" onclick="resolveDribble('left', '${defDir}')">⬅️ Уйти влево</button>
+            <button class="btn btn-ad" style="margin:0;" onclick="resolveDribble('right', '${defDir}')">➡️ Уйти вправо</button>
+        </div>
+    `;
+    matchState.dribbleResolved = false;
+    window.resolveDribble = (chosen, enemyDir) => {
+        if (matchState.dribbleResolved) return;
+        matchState.dribbleResolved = true;
+        playSound('kick');
+        const me = document.getElementById('drib-me');
+        if (me) me.style.left = chosen === 'left' ? '24%' : '76%';
+        if (chosen !== enemyDir) {
+            finishEpisodeAction(true, "⚡ ЭФФЕКТНЫЙ ФИНТ! Вы убрали защитника на замахе и забили!");
+        } else {
+            finishEpisodeAction(false, "💥 Вы пошли прямо в защитника и потеряли мяч!");
+        }
+    };
+    matchState.subTimer = setTimeout(() => {
+        if (matchState.dribbleResolved) return;
+        matchState.dribbleResolved = true;
+        finishEpisodeAction(false, "❌ Вы замешкались с мячом, и защитник отобрал его!");
+    }, timeLimit);
+    startVisualTimer(timeLimit);
 }
 
 function pickSector(idx, btn) {
@@ -1048,12 +1373,7 @@ function pickSector(idx, btn) {
 
 function launchTimingBar(type) {
     const club = CLUBS[game.clubId];
-    let statVal = game.stats.sho;
-    if (type === 'pass') statVal = game.stats.pas;
-    else if (type === 'dribble') statVal = game.stats.dri;
-    else if (type === 'tackle' || type === 'intercept') statVal = game.stats.def;
-    else if (type === 'header') statVal = game.stats.phy;
-
+    const statVal = game.stats.sho;
     const bootBonus = game.bootsId * 5;
     const width = Math.min(48, Math.max(14, 16 + (statVal - club.ovr) * 0.8 + bootBonus));
     const left = Math.floor(Math.random() * (85 - width)) + 7;
@@ -1072,55 +1392,147 @@ function launchTimingBar(type) {
         document.getElementById('timing-needle').style.left = matchState.needlePos + '%';
     }, 20);
 }
+// 4. ПЕРЕХВАТ: Поймать летящий мяч в желтой зоне (замедлено)
+function startInterceptGame() {
+    const club = CLUBS[game.clubId];
+    const speed = Math.max(0.85, 1.45 - (game.stats.def - club.ovr) * 0.02 - game.bootsId * 0.08);
+    document.getElementById('live-situation').innerText = "⚡ Нажмите «ПЕРЕХВАТИТЬ!», когда мяч пролетает через желтую зону!";
+    const box = document.getElementById('mg-dynamic-box');
+    box.innerHTML = `
+        <div class="mg-timer-wrap"><div class="mg-timer-fill" id="mg-tfill"></div></div>
+        <div class="mg-arena" style="height:105px;">
+            <div class="mg-intercept-zone"></div>
+            <div style="position:absolute; left:8%; top:50%; transform:translateY(-50%); font-size:26px;">🏃</div>
+            <div style="position:absolute; right:8%; top:50%; transform:translateY(-50%); font-size:26px;">🏃</div>
+            <div class="mg-ball" id="int-ball" style="left:12%; top:50%; transition:none;">⚽</div>
+        </div>
+        <button class="btn btn-play" id="btn-do-int">⚡ ПЕРЕХВАТИТЬ МЯЧ!</button>
+    `;
+    let pos = 12;
+    let resolved = false;
+    const ball = document.getElementById('int-ball');
+    matchState.timer = setInterval(() => {
+        pos += speed;
+        if (ball) ball.style.left = pos + '%';
+        const tf = document.getElementById('mg-tfill');
+        if (tf) tf.style.width = Math.max(0, 100 - ((pos - 12) / 78) * 100) + '%';
+        if (pos >= 90 && !resolved) {
+            resolved = true;
+            finishEpisodeAction(false, "❌ Пас прошел сквозь линию защиты — соперник забил!");
+        }
+    }, 20);
 
+    document.getElementById('btn-do-int').onclick = () => {
+        if (resolved) return;
+        resolved = true;
+        playSound('kick');
+        if (pos >= 34 && pos <= 66) {
+            finishEpisodeAction(true, "⚡ ИДЕАЛЬНЫЙ ПЕРЕХВАТ! Вы прочитали передачу и сорвали атаку!");
+        } else {
+            finishEpisodeAction(false, "❌ Слишком рано или поздно — мяч пролетел мимо вас в ворота!");
+        }
+    };
+}
+
+// 5. ПОДКАТ: Закрыть нужный из 3 коридоров
+function startTackleLaneGame() {
+    const club = CLUBS[game.clubId];
+    const timeLimit = Math.min(1650, Math.max(850, 1150 + (game.stats.def - club.ovr) * 14 + game.bootsId * 90));
+    const targetLane = Math.floor(Math.random() * 3);
+    const laneNames = ["ВЛЕВО", "ПО ЦЕНТРУ", "ВПРАВО"];
+    document.getElementById('live-situation').innerText = `🛡️ Форвард рвется ${laneNames[targetLane]}! Стелите подкат в его коридор!`;
+    const box = document.getElementById('mg-dynamic-box');
+    box.innerHTML = `
+        <div class="mg-timer-wrap"><div class="mg-timer-fill" id="mg-tfill"></div></div>
+        <div class="mg-arena" style="height:110px;">
+            <div class="mg-lane-grid">
+                <div class="mg-lane">${targetLane === 0 ? '<div style="font-size:30px; margin-top:14px;">🏃‍♂️⚽</div>' : ''}</div>
+                <div class="mg-lane">${targetLane === 1 ? '<div style="font-size:30px; margin-top:14px;">🏃‍♂️⚽</div>' : ''}</div>
+                <div class="mg-lane">${targetLane === 2 ? '<div style="font-size:30px; margin-top:14px;">🏃‍♂️⚽</div>' : ''}</div>
+            </div>
+        </div>
+        <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:6px;">
+            <button class="btn btn-play" style="margin:0; font-size:12px;" onclick="resolveTackle(0, ${targetLane})">⬅️ Лево</button>
+            <button class="btn btn-ad" style="margin:0; font-size:12px;" onclick="resolveTackle(1, ${targetLane})">⬆️ Центр</button>
+            <button class="btn btn-secondary" style="margin:0; font-size:12px;" onclick="resolveTackle(2, ${targetLane})">➡️ Право</button>
+        </div>
+    `;
+    matchState.tackleResolved = false;
+    window.resolveTackle = (chosen, enemyLane) => {
+        if (matchState.tackleResolved) return;
+        matchState.tackleResolved = true;
+        playSound('kick');
+        if (chosen === enemyLane) {
+            finishEpisodeAction(true, "🛡️ ЖЕЛЕЗОБЕТОННЫЙ ПОДКАТ! Вы чисто выбили мяч из-под ног форварда!");
+        } else {
+            finishEpisodeAction(false, "💔 Вы промахнулись мимо коридора, и нападающий расстрелял ворота!");
+        }
+    };
+    matchState.subTimer = setTimeout(() => {
+        if (matchState.tackleResolved) return;
+        matchState.tackleResolved = true;
+        finishEpisodeAction(false, "❌ Форвард проскочил мимо, пока вы выбирали момент для подката!");
+    }, timeLimit);
+    startVisualTimer(timeLimit);
+}
+
+// 6. ВЫНОС ГОЛОВОЙ: Накликать высоту прыжка до 100%
+function startHeaderMashGame() {
+    const club = CLUBS[game.clubId];
+    const powerPerTap = Math.min(24, Math.max(12, 15 + (game.stats.phy - club.ovr) * 0.4 + game.bootsId * 2));
+    document.getElementById('live-situation').innerText = "🧱 Навес с углового! Быстро жмите «ПРЫЖОК», чтобы перепрыгнуть форварда!";
+    const box = document.getElementById('mg-dynamic-box');
+    box.innerHTML = `
+        <div class="mg-timer-wrap"><div class="mg-timer-fill" id="mg-tfill"></div></div>
+        <div class="mg-arena" style="height:135px; display:flex; align-items:center; justify-content:space-around; padding:0 16px;">
+            <div style="text-align:center;">
+                <div id="head-me" style="font-size:34px; transition:transform 0.1s;">🧑‍🦱</div>
+                <div style="font-size:11px; color:var(--accent-lime); font-weight:800;">ВЫ</div>
+            </div>
+            <div style="text-align:center;">
+                <div class="mg-jump-bar"><div class="mg-jump-fill" id="jump-fill" style="height:10%;"></div></div>
+            </div>
+            <div style="text-align:center;">
+                <div style="font-size:34px; transform:translateY(-14px);">⚽🦹</div>
+                <div style="font-size:11px; color:#f87171; font-weight:800;">СОПЕРНИК</div>
+            </div>
+        </div>
+        <button class="btn btn-play" id="btn-mash-jump">⬆️ ПРЫГНУТЬ ВЫШЕ! (ТАПАЙ!)</button>
+    `;
+    let jumpPct = 10;
+    let resolved = false;
+    document.getElementById('btn-mash-jump').onclick = () => {
+        if (resolved) return;
+        playSound('click');
+        jumpPct = Math.min(100, jumpPct + powerPerTap);
+        const fill = document.getElementById('jump-fill');
+        const me = document.getElementById('head-me');
+        if (fill) fill.style.height = jumpPct + '%';
+        if (me) me.style.transform = `translateY(-${Math.round(jumpPct * 0.35)}px)`;
+        if (jumpPct >= 100) {
+            resolved = true;
+            playSound('kick');
+            finishEpisodeAction(true, "🧱 КОРОЛЬ ВОЗДУХА! Вы взлетели выше всех и вынесли мяч головой!");
+        }
+    };
+    matchState.subTimer = setTimeout(() => {
+        if (resolved) return;
+        resolved = true;
+        finishEpisodeAction(false, "💔 Форвард соперника перепрыгнул вас и пробил головой в сетку!");
+    }, 2400);
+    startVisualTimer(2400);
+}
+// 7. СЕРИЯ ПЕНАЛЬТИ (при промахе мимо зеленой зоны мяч улетает мимо ворот)
 function executeTiming() {
     clearInterval(matchState.timer);
+    playSound('kick');
     const hit = matchState.needlePos >= matchState.greenLeft &&
                 matchState.needlePos <= (matchState.greenLeft + matchState.greenWidth);
     if (matchState.isPenaltyShootout) {
         handlePenaltyShot(hit);
-        return;
-    }
-
-    if (matchState.isDefenseTurn) {
-        if (hit) {
-            game.coachTrust = Math.min(100, (game.coachTrust ?? 50) + 5);
-            showToast("🛡️ БРАВО! Вы блестяще сыграли в обороне и спасли команду!");
-        } else {
-            matchState.oppGoals++;
-            game.coachTrust = Math.max(0, (game.coachTrust ?? 50) - 6);
-            showToast("💔 Ошибка в защите! Соперник воспользовался моментом и забил гол...");
-        }
-    } else {
-        const keeperGuessed = matchState.actionType === 'shot' && (Math.floor(Math.random() * 4) === matchState.sector);
-        if (hit && !keeperGuessed) {
-            matchState.myGoals++;
-            game.coachTrust = Math.min(100, (game.coachTrust ?? 50) + 6);
-            if (matchState.actionType === 'pass') {
-                game.totalAssists++;
-                showToast("👟 ГЕНИАЛЬНЫЙ ПАС! Партнер замыкает передачу в пустые ворота!");
-            } else {
-                game.totalGoals++;
-                game.seasonGoals++;
-                unlockTrophy('first_goal');
-                if (game.totalGoals >= 100) unlockTrophy('century');
-                showToast("⚽ ГООООЛ! Мяч влетает точно в сетку!");
-            }
-        } else if (hit && keeperGuessed) {
-            showToast("🧤 Вратарь угадал угол и спас свою команду!");
-        } else {
-            game.coachTrust = Math.max(0, (game.coachTrust ?? 50) - 4);
-            showToast("❌ Неточный тайминг! Момент упущен.");
-        }
-    }
-
-    if (matchState.episode < matchState.maxEpisodes) {
-        matchState.episode++;
-        setTimeout(prepareEpisode, 950);
-    } else {
-        setTimeout(checkMatchEnd, 950);
     }
 }
+
 function showToast(msg) {
     document.getElementById('live-situation').innerHTML = `<b style="color:var(--accent-gold);">${msg}</b>`;
     document.getElementById('live-score').innerText = `Вы ${matchState.myGoals} : ${matchState.oppGoals} Соперник`;
@@ -1141,38 +1553,62 @@ function checkMatchEnd() {
 function startPenaltyRound() {
     document.getElementById('live-match-title').innerText = `🥅 СЕРИЯ ПЕНАЛЬТИ (Удар ${matchState.penRound}/3)`;
     document.getElementById('live-score').innerText = `Пенальти: Вы ${matchState.penMy} : ${matchState.penOpp} Соперник`;
-    document.getElementById('live-situation').innerText = "Выберите угол для пенальти и поймайте зеленую зону!";
+    document.getElementById('live-situation').innerText = "Выберите угол ворот и остановите бегунок в зеленой зоне!";
     document.getElementById('step-tactic').style.display = 'none';
     document.getElementById('step-minigame').style.display = 'block';
+    document.getElementById('mg-dynamic-box').style.display = 'none';
+    document.getElementById('mg-penalty-box').style.display = 'block';
     document.getElementById('sector-buttons').style.display = 'grid';
+
+    const ball = document.getElementById('pen-ball');
+    const keeper = document.getElementById('pen-keeper');
+    if (ball) { ball.style.left = '50%'; ball.style.top = '88%'; }
+    if (keeper) { keeper.style.left = '50%'; }
     launchTimingBar('shot');
 }
 
 function handlePenaltyShot(hit) {
-const keeperGuessed = Math.floor(Math.random() * 3) === matchState.sector;
-    if (hit && !keeperGuessed) {
-        matchState.penMy++;
-        game.totalGoals++;
-        game.seasonGoals++;
-        showToast("⚽ ТОЧНО С ТОЧКИ! Вы реализовали пенальти!");
+    const ball = document.getElementById('pen-ball');
+    const keeper = document.getElementById('pen-keeper');
+    const sectorX = [24, 50, 76][matchState.sector] || 50;
+
+    if (!hit) {
+        playSound('miss');
+        if (ball) {
+            ball.style.left = (matchState.sector === 0 ? '4%' : matchState.sector === 2 ? '96%' : '50%');
+            ball.style.top = '-15%';
+        }
+        showToast("💨 МИМО ВОРОТ! Мяч сорвался с ноги и улетел на трибуны!");
     } else {
-        showToast("❌ Вратарь отбил пенальти!");
+        const keeperSector = Math.floor(Math.random() * 3);
+        const keeperX = [24, 50, 76][keeperSector];
+        if (keeper) keeper.style.left = keeperX + '%';
+        if (ball) { ball.style.left = sectorX + '%'; ball.style.top = '32%'; }
+
+        if (keeperSector !== matchState.sector) {
+            playSound('goal');
+            matchState.penMy++;
+            game.totalGoals++;
+            game.seasonGoals++;
+            showToast("⚽ ТОЧНО С ТОЧКИ! Вратарь прыгнул в другой угол!");
+        } else {
+            playSound('miss');
+            showToast("🧤 Вратарь угадал направление и отбил пенальти!");
+        }
     }
 
     if (Math.random() < 0.65) matchState.penOpp++;
     document.getElementById('live-score').innerText = `Пенальти: Вы ${matchState.penMy} : ${matchState.penOpp} Соперник`;
-
     if (matchState.penRound < 3 || matchState.penMy === matchState.penOpp) {
         matchState.penRound++;
-        setTimeout(startPenaltyRound, 1000);
+        setTimeout(startPenaltyRound, 1150);
     } else {
         if (matchState.penMy > matchState.penOpp) matchState.myGoals++;
         else matchState.oppGoals++;
-        setTimeout(finalizeMatch, 1000);
+        setTimeout(finalizeMatch, 1150);
     }
 }
-
-function finalizeMatch() {
+function finalizeMatch() {    
     const club = CLUBS[game.clubId];
     const won = matchState.myGoals > matchState.oppGoals;
     const draw = matchState.myGoals === matchState.oppGoals;
@@ -1210,7 +1646,7 @@ function finalizeMatch() {
             triggerRandomEvent();
         }
     }
-
+              submitLeaderboardScore();
     saveGame();
     renderAll();
 }
@@ -1335,7 +1771,21 @@ function showTutorial(step) {
     const isLast = step === steps.length;
     modal.innerHTML = `
         <div style="display:flex; align-items:center; gap:10px; text-align:left; margin-bottom:10px;">
-            <div style="font-size:34px; background:#0f172a; padding:6px 10px; border-radius:12px; border:1px solid var(--accent-gold);">👔</div>
+            <div style="background:#0f172a; padding:4px; border-radius:12px; border:1px solid var(--accent-gold); overflow:hidden;">
+                <svg width="42" height="42" viewBox="0 0 64 64" style="display:block;">
+                    <path d="M10 64 C10 47 19 43 32 43 C45 43 54 47 54 64 Z" fill="#1e293b"/>
+                    <path d="M25 43 L32 54 L39 43 Z" fill="#f8fafc"/>
+                    <path d="M30 45 L34 45 L33 58 L31 58 Z" fill="#dc2626"/>
+                    <rect x="27" y="34" width="10" height="11" rx="4" fill="#f1c27d"/>
+                    <ellipse cx="32" cy="24" rx="13" ry="15" fill="#fed7aa"/>
+                    <path d="M19 22 Q20 8 32 8 Q44 8 45 22 Q41 14 32 15 Q23 14 19 22 Z" fill="#e2e8f0"/>
+                    <path d="M23 18 Q27 15 30 18" stroke="#cbd5e1" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                    <path d="M34 19 Q38 18 41 20" stroke="#cbd5e1" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                    <circle cx="27" cy="24" r="2" fill="#090d16"/>
+                    <circle cx="37" cy="24" r="2" fill="#090d16"/>
+                    <path d="M28 32 Q32 34 36 31" stroke="#9a3412" stroke-width="2" fill="none" stroke-linecap="round"/>
+                </svg>
+            </div>
             <div>
                 <div style="font-weight:900; font-size:14px; color:var(--accent-gold);">${s.title}</div>
                 <div style="font-size:11px; color:var(--text-muted);">Главный тренер</div>
@@ -1345,6 +1795,166 @@ function showTutorial(step) {
         <div style="display:grid; grid-template-columns: 1fr 2fr; gap:8px;">
             <button class="btn btn-secondary" style="margin:0; font-size:12px;" onclick="closeTutorial()">Пропустить</button>
             <button class="btn btn-play" style="margin:0; font-size:13px;" onclick="${isLast ? 'closeTutorial()' : `showTutorial(${step + 1})`}">${isLast ? '⚽ На поле!' : 'Дальше →'}</button>
+        </div>
+    `;
+}
+let lastLbSubmit = 0;
+function submitLeaderboardScore() {
+    if (!ysdk || !ysdk.leaderboards || game.totalGoals <= 0) return;
+    const now = Date.now();
+    if (now - lastLbSubmit < 1500) return;
+    lastLbSubmit = now;
+    try {
+        ysdk.leaderboards.setScore('goals_top', game.totalGoals, `${game.name} (${game.pos}, OVR ${calcOVR()})`).catch(() => {});
+    } catch (e) {}
+}
+
+function openLeaderboard() {
+    playSound('click');
+    const modal = document.getElementById('modal-content');
+    modal.innerHTML = `<div style="font-size:32px;">📊</div><h3 style="margin:6px 0;color:var(--accent-gold);">ТАБЛИЦА БОМБАРДИРОВ</h3><p style="font-size:12px;color:var(--text-muted);">Загрузка рейтинга Яндекс Игр...</p><button class="btn btn-secondary" onclick="document.getElementById('modal-overlay').style.display='none';">Закрыть</button>`;
+    document.getElementById('modal-overlay').style.display = 'flex';
+
+    if (ysdk && ysdk.leaderboards) {
+        submitLeaderboardScore();
+        ysdk.leaderboards.getEntries('goals_top', { quantityTop: 10, includeUser: true, quantityAround: 2 })
+            .then(res => {
+                if (!res || !res.entries || res.entries.length === 0) {
+                    modal.innerHTML = `<div style="font-size:32px;">📊</div><h3 style="margin:6px 0;color:var(--accent-gold);">ТАБЛИЦА БОМБАРДИРОВ</h3><p style="font-size:13px;color:var(--text-muted);">Пока никто не забил ни одного гола. Станьте первым в истории!</p><button class="btn btn-play" onclick="document.getElementById('modal-overlay').style.display='none';">На поле!</button>`;
+                    return;
+                }
+                const rows = res.entries.map(e => {
+                    const isMe = res.userRank && e.rank === res.userRank;
+                    const pName = e.player && e.player.publicName ? e.player.publicName : 'Анонимный игрок';
+                    const extra = e.extraData ? ` <span style="font-size:10px;color:var(--text-muted);">(${e.extraData})</span>` : '';
+                    return `<div class="list-card ${isMe ? 'highlight' : ''}" style="padding:8px 10px; margin-bottom:5px; text-align:left;">
+                        <div style="font-size:12px;"><b>#${e.rank}</b> ${pName}${extra}</div>
+                        <div style="font-weight:900; color:var(--accent-lime); font-size:13px;">⚽ ${e.score}</div>
+                    </div>`;
+                }).join('');
+                modal.innerHTML = `<div style="font-size:28px;">🏆</div><h3 style="margin:4px 0 10px;color:var(--accent-gold);">ТОП БОМБАРДИРОВ</h3><div style="max-height:280px; overflow-y:auto; margin-bottom:10px;">${rows}</div><button class="btn btn-secondary" style="margin:0;" onclick="document.getElementById('modal-overlay').style.display='none';">Закрыть</button>`;
+            })
+            .catch(() => {
+                modal.innerHTML = `<div style="font-size:32px;">📊</div><h3 style="margin:6px 0;color:var(--accent-gold);">ТАБЛИЦА БОМБАРДИРОВ</h3><p style="font-size:13px;color:var(--text-muted);">Ваш личный рекорд: <b style="color:var(--accent-lime);">${game.totalGoals} голов</b>.<br>Общий рейтинг станет доступен сразу после публикации игры в каталоге Яндекса.</p><button class="btn btn-secondary" onclick="document.getElementById('modal-overlay').style.display='none';">Закрыть</button>`;
+            });
+    } else {
+        modal.innerHTML = `<div style="font-size:32px;">📊</div><h3 style="margin:6px 0;color:var(--accent-gold);">ТАБЛИЦА БОМБАРДИРОВ</h3><p style="font-size:13px;color:var(--text-muted);">Ваш текущий результат: <b style="color:var(--accent-lime);">${game.totalGoals} голов</b>.<br>Мировой рейтинг игроков работает при запуске внутри Яндекс Игр.</p><button class="btn btn-secondary" onclick="document.getElementById('modal-overlay').style.display='none';">Закрыть</button>`;
+    }
+}
+function showRoleCoach(role, step) {
+    playSound('click');
+    const overlay = document.getElementById('modal-overlay');
+    const modal = document.getElementById('modal-content');
+    overlay.style.background = 'rgba(9, 13, 22, 0.92)';
+    overlay.style.alignItems = 'center';
+    overlay.style.display = 'flex';
+
+    const data = role === 'attack' ? {
+        icon: `<svg width="42" height="42" viewBox="0 0 64 64" style="display:block;">
+            <path d="M12 64 C12 48 20 44 32 44 C44 44 52 48 52 64 Z" fill="#dc2626"/>
+            <path d="M27 44 L32 52 L37 44 Z" fill="#ffffff"/>
+            <rect x="27" y="34" width="10" height="12" rx="4" fill="#6b3e26"/>
+            <ellipse cx="32" cy="24" rx="13" ry="15" fill="#7c4a2d"/>
+            <circle cx="27" cy="23" r="2" fill="#090d16"/>
+            <circle cx="37" cy="23" r="2" fill="#090d16"/>
+            <path d="M27 31 Q32 34 37 31" stroke="#090d16" stroke-width="2" fill="none" stroke-linecap="round"/>
+            <path d="M25 32 Q32 38 39 32" stroke="#1e293b" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        </svg>`,
+        name: 'Мистер Тьерри (Тренер атаки)',
+        color: 'var(--accent-lime)',
+        steps: [
+            {
+                title: '1/3 • Удар по воротам 🎯',
+                demo: `<div class="mg-arena" style="height:95px; margin:8px 0;">
+                    <div class="mg-goal-frame" style="height:70px;"><div class="mg-keeper" style="left:28%;">🧤</div><div class="mg-target" style="left:80%; top:30%; pointer-events:none;">🎯</div></div>
+                    <div class="mg-ball" style="left:65%; top:45%;">⚽</div>
+                </div>`,
+                text: 'Вратарь смещается в одну сторону, а в свободном углу вспыхивает <b>золотая мишень 🎯</b>. Успей <b>тапнуть прямо по мишени</b>, пока не истекла полоска времени сверху!'
+            },
+            {
+                title: '2/3 • Скрытый пас «Стенка» 👟',
+                demo: `<div class="mg-arena" style="height:95px; margin:8px 0;">
+                    <div class="mg-mate done" style="left:22%; top:65%;">1</div>
+                    <div class="mg-mate active" style="left:52%; top:30%;">2</div>
+                    <div class="mg-mate" style="left:80%; top:65%;">3</div>
+                    <div class="mg-ball" style="left:38%; top:46%;">⚽</div>
+                </div>`,
+                text: 'На поле открываются 3 партнера. Быстро нажимай на них строго по порядку <b>1 → 2 → 3</b>, чтобы разыграть комбинацию в одно касание!'
+            },
+            {
+                title: '3/3 • Сольный проход ⚡',
+                demo: `<div class="mg-arena" style="height:85px; margin:8px 0;">
+                    <div style="position:absolute; top:14px; left:28%; transform:translateX(-50%); font-size:28px;">🛡️⬅️</div>
+                    <div style="position:absolute; bottom:8px; left:74%; transform:translateX(-50%); font-size:26px;">🏃‍♂️⚽</div>
+                </div>`,
+                text: 'Защитник бросается в одну сторону (смотри на стрелку!). Мгновенно жми <b>противоположную кнопку</b> (бросился влево → жми <b>«Уйти вправо»</b>)!'
+            }
+        ]
+    } : {
+        icon: `<svg width="42" height="42" viewBox="0 0 64 64" style="display:block;">
+            <path d="M16 24 Q14 44 19 48 L45 48 Q50 44 48 24 Z" fill="#090d16"/>
+            <path d="M12 64 C12 48 20 44 32 44 C44 44 52 48 52 64 Z" fill="#dc2626"/>
+            <rect x="20" y="45" width="5" height="19" fill="#090d16"/>
+            <rect x="30" y="44" width="4" height="20" fill="#090d16"/>
+            <rect x="39" y="45" width="5" height="19" fill="#090d16"/>
+            <rect x="27" y="34" width="10" height="12" rx="4" fill="#f1c27d"/>
+            <ellipse cx="32" cy="24" rx="13" ry="15" fill="#fed7aa"/>
+            <path d="M19 22 Q22 8 32 9 Q42 8 45 22 Q41 15 32 16 Q23 15 19 22 Z" fill="#090d16"/>
+            <circle cx="27" cy="24" r="2" fill="#090d16"/>
+            <circle cx="37" cy="24" r="2" fill="#090d16"/>
+            <path d="M28 32 Q32 34 36 32" stroke="#9a3412" stroke-width="2" fill="none" stroke-linecap="round"/>
+        </svg>`,
+        name: 'Мистер Паоло (Тренер защиты)',
+        color: 'var(--accent-blue)',
+        steps: [
+            {
+                title: '1/3 • Перехват передачи ⚡',
+                demo: `<div class="mg-arena" style="height:85px; margin:8px 0;">
+                    <div class="mg-intercept-zone"></div>
+                    <div class="mg-ball" style="left:50%; top:50%;">⚽</div>
+                </div>`,
+                text: 'Мяч летит от одного соперника к другому. Нажми <b>«ПЕРЕХВАТИТЬ МЯЧ!»</b> ровно в ту секунду, когда он пролетает через <b>желтую зону</b> в центре!'
+            },
+            {
+                title: '2/3 • Жесткий подкат 🛡️',
+                demo: `<div class="mg-arena" style="height:85px; margin:8px 0;">
+                    <div class="mg-lane-grid">
+                        <div class="mg-lane"></div>
+                        <div class="mg-lane"><div style="font-size:26px; margin-top:12px;">🏃‍♂️⚽</div></div>
+                        <div class="mg-lane"></div>
+                    </div>
+                </div>`,
+                text: 'Поле поделено на 3 коридора (Лево, Центр, Право). Посмотри, по какой дорожке бежит форвард, и нажми <b>кнопку подката именно в его коридор</b>!'
+            },
+            {
+                title: '3/3 • Вынос головой 🧱',
+                demo: `<div class="mg-arena" style="height:85px; margin:8px 0; display:flex; align-items:center; justify-content:space-around;">
+                    <div style="font-size:28px; transform:translateY(-10px);">🧑‍🦱⬆️</div>
+                    <div style="width:18px; height:65px; background:#090d16; border:2px solid white; border-radius:9px; position:relative; overflow:hidden;"><div style="position:absolute; bottom:0; width:100%; height:85%; background:#a3e635;"></div></div>
+                    <div style="font-size:28px;">⚽🦹</div>
+                </div>`,
+                text: 'При угловом соперник высоко выпрыгивает. <b>Быстро тапай по кнопке прыжка</b>, чтобы заполнить шкалу до 100% раньше, чем кончится время!'
+            }
+        ]
+    };
+
+    const s = data.steps[step - 1];
+    if (!s) { document.getElementById('modal-overlay').style.display = 'none'; return; }
+    const isLast = step === data.steps.length;
+
+    modal.innerHTML = `
+        <div style="display:flex; align-items:center; gap:10px; text-align:left; margin-bottom:6px;">
+            <div style="background:#0f172a; padding:4px; border-radius:12px; border:1px solid ${data.color}; overflow:hidden;">${data.icon}</div>
+            <div>
+                <div style="font-weight:900; font-size:13px; color:${data.color};">${data.name}</div>
+                <div style="font-size:12px; font-weight:800; color:white;">${s.title}</div>
+            </div>
+        </div>
+        ${s.demo}
+        <p style="font-size:12px; color:var(--text-main); line-height:1.45; text-align:left; margin:8px 0 12px 0;">${s.text}</p>
+        <div style="display:grid; grid-template-columns: 1fr 2fr; gap:8px;">
+            <button class="btn btn-secondary" style="margin:0; font-size:12px;" onclick="document.getElementById('modal-overlay').style.display='none';">Закрыть</button>
+            <button class="btn btn-play" style="margin:0; font-size:13px;" onclick="${isLast ? "document.getElementById('modal-overlay').style.display='none';" : `showRoleCoach('${role}', ${step + 1})`}">${isLast ? '✅ Понятно, в бой!' : 'Следующий прием →'}</button>
         </div>
     `;
 }
