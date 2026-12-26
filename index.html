@@ -89,9 +89,9 @@ body {
 
 .fut-card {
     width: 112px;
-    height: 152px;
+    height: 168px;
     border-radius: 14px;
-    padding: 8px;
+    padding: 7px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
@@ -276,7 +276,18 @@ body {
                 <div class="chip" data-val="CB" onclick="selectChip('pos', this)">🛡️ Защитник (CB)</div>
             </div>
         </div>
-
+        <div class="setup-group">
+            <label>Гражданство и сборная</label>
+            <div class="chip-row" id="country-chips">
+                <div class="chip selected" data-val="ru" onclick="selectChip('country', this)">🇷🇺 Россия</div>
+                <div class="chip" data-val="br" onclick="selectChip('country', this)">🇧🇷 Бразилия</div>
+                <div class="chip" data-val="ar" onclick="selectChip('country', this)">🇦🇷 Аргентина</div>
+                <div class="chip" data-val="fr" onclick="selectChip('country', this)">🇫🇷 Франция</div>
+                <div class="chip" data-val="es" onclick="selectChip('country', this)">🇪🇸 Испания</div>
+                <div class="chip" data-val="de" onclick="selectChip('country', this)">🇩🇪 Германия</div>
+                <div class="chip" data-val="pt" onclick="selectChip('country', this)">🇵🇹 Португалия</div>
+            </div>
+        </div>
         <div class="setup-group">
             <label>Игровой номер и стартовые бутсы</label>
             <div style="display: flex; gap: 8px;">
@@ -313,6 +324,7 @@ body {
                     <div>
                         <div class="card-ovr" id="card-ovr">54</div>
                         <div class="card-pos" id="card-pos">ST</div>
+                        <div id="card-flag" style="font-size:15px; margin-top:2px;">🇷🇺</div>
                     </div>
                     <div class="card-num" id="card-num">#10</div>
                 </div>
@@ -447,7 +459,15 @@ body {
     </div>
 </div>
 <script>
-
+const COUNTRIES = [
+    { id: "ru", name: "Россия", flag: "🇷🇺", reqOvr: 68, c1: "#ffffff", c2: "#dc2626", rivals: ["Сербия", "Турция", "Нигерия", "Чили"] },
+    { id: "br", name: "Бразилия", flag: "🇧🇷", reqOvr: 78, c1: "#facc15", c2: "#16a34a", rivals: ["Аргентина", "Франция", "Испания", "Англия"] },
+    { id: "ar", name: "Аргентина", flag: "🇦🇷", reqOvr: 77, c1: "#38bdf8", c2: "#ffffff", rivals: ["Бразилия", "Германия", "Нидерланды", "Франция"] },
+    { id: "fr", name: "Франция", flag: "🇫🇷", reqOvr: 78, c1: "#1d4ed8", c2: "#ef4444", rivals: ["Испания", "Бразилия", "Аргентина", "Португалия"] },
+    { id: "es", name: "Испания", flag: "🇪🇸", reqOvr: 76, c1: "#dc2626", c2: "#facc15", rivals: ["Германия", "Франция", "Италия", "Бразилия"] },
+    { id: "de", name: "Германия", flag: "🇩🇪", reqOvr: 75, c1: "#ffffff", c2: "#090d16", rivals: ["Испания", "Аргентина", "Франция", "Италия"] },
+    { id: "pt", name: "Португалия", flag: "🇵🇹", reqOvr: 76, c1: "#991b1b", c2: "#16a34a", rivals: ["Испания", "Франция", "Бразилия", "Германия"] }
+];
 const LEAGUES = [
     { id: 0, name: "Дивизион 5: Любители" },
     { id: 1, name: "Дивизион 4: Вторая Лига" },
@@ -502,7 +522,8 @@ const TROPHIES_DATA = [
     { id: "cup_winner", icon: "🏆", title: "Обладатель Кубка", desc: "Выиграть финальный кубковый матч сезона" },
     { id: "top_league", icon: "🌍", title: "Игрок Мировой Элиты", desc: "Подписать контракт с клубом Дивизиона 1" },
     { id: "golden_ball", icon: "🌟", title: "Золотой Мяч", desc: "Забить 15+ голов за сезон с рейтингом 85+" },
-    { id: "century", icon: "💯", title: "Клуб 100 голов", desc: "Забить 100 голов за всю карьеру" }
+    { id: "century", icon: "💯", title: "Клуб 100 голов", desc: "Забить 100 голов за всю карьеру" },
+    { id: "world_cup", icon: "🥇", title: "Чемпион Мира", desc: "Выиграть Финал Кубка Мира в составе сборной" }
 ];
 
 const EVENTS_DATA = [
@@ -539,6 +560,8 @@ let game = {
     active: false,
     name: "Алекс Громов",
     pos: "ST",
+    country: "ru",
+    intlWindow: false,
     number: 10,
     bootsId: 0,
     ownedBoots:[0],
@@ -602,13 +625,13 @@ function renderHallOfFame() {
     } catch (e) {}
 }
 
-let tempCreate = { pos: "ST", bootsColor: "#a3e635" };
-
+let tempCreate = { pos: "ST", bootsColor: "#a3e635", country: "ru" };
 function selectChip(type, el) {
     el.parentElement.querySelectorAll('.chip').forEach(c => c.classList.remove('selected'));
     el.classList.add('selected');
     if (type === 'pos') tempCreate.pos = el.dataset.val;
     if (type === 'boots') tempCreate.bootsColor = el.dataset.val;
+    if (type === 'country') tempCreate.country = el.dataset.val;
 }
 
 function createCareer() {
@@ -627,6 +650,8 @@ function createCareer() {
         active: true,
         name: nameInput || "Алекс Громов",
         pos: tempCreate.pos,
+        country: tempCreate.country,
+        intlWindow: false,
         number: Math.min(99, Math.max(1, numInput)),
         bootsId: startBoot,
         ownedBoots: [startBoot],
@@ -699,6 +724,12 @@ function renderAll() {
     document.getElementById('card-ovr').innerText = ovr;
     document.getElementById('card-pos').innerText = game.pos;
     document.getElementById('card-num').innerText = "#" + game.number;
+    const cObj = COUNTRIES.find(c => c.id === (game.country || "ru")) || COUNTRIES[0];
+    document.getElementById('card-flag').innerText = cObj.flag;
+    if (ovr >= cObj.reqOvr && !game.intlCalled) {
+        game.intlCalled = true;
+        addNews(`🌍 СЕНСАЦИЯ! Вы получили дебютный вызов в сборную (${cObj.flag} ${cObj.name})!`);
+    }
     document.getElementById('card-name').innerText = game.name;
 
     document.getElementById('svg-jersey').setAttribute('fill', club.c1);
@@ -725,12 +756,18 @@ function renderAll() {
         document.getElementById('s-' + k).innerText = game.stats[k];
     });
 
-    const isCupFinal = game.matchInSeason === 10;
-    const isDerby = game.matchInSeason === 5;
+    const isCupFinal = !game.intlWindow && game.matchInSeason === 10;
+    const isDerby = !game.intlWindow && game.matchInSeason === 5;
+    const isWorldCupFinal = game.intlWindow && (game.season % 4 === 0);
     const typeEl = document.getElementById('next-match-type');
     const oppEl = document.getElementById('next-opponent-text');
+    if (game.intlWindow) {
+        const oppCountry = cObj.rivals[game.season % cObj.rivals.length];
+        typeEl.innerText = isWorldCupFinal ? `🏆 ФИНАЛ КУБКА МИРА (${cObj.flag} ${cObj.name.toUpperCase()})` : `🌍 МАТЧ СБОРНОЙ: ${cObj.flag} ${cObj.name.toUpperCase()} (x1.5 XP)`;
+        typeEl.style.color = "#38bdf8";
+        oppEl.innerText = `Соперник сборной: ${oppCountry} (Рейт: ${Math.max(70, cObj.reqOvr + 2)})`;
+    } else if (isCupFinal) {
 
-    if (isCupFinal) {
         typeEl.innerText = "🏆 ФИНАЛ КУБКА СЕЗОНА (ВОЗМОЖНЫ ПЕНАЛЬТИ)";
         typeEl.style.color = "var(--accent-gold)";
         oppEl.innerText = `Соперник в финале: ${club.rival} (Рейт: ${club.ovr + 2})`;
@@ -917,9 +954,13 @@ function startMatch() {
         oppGoals: Math.random() < 0.55 ? 1 : 0,
         actionType: 'shot', sector: 0, needlePos: 0, needleDir: 1,
         greenLeft: 35, greenWidth: 25, timer: null,
-        isDerby: game.matchInSeason === 5,
-        isCupFinal: game.matchInSeason === 10,
+        isIntl: !!game.intlWindow,
+        isWorldCupFinal: !!game.intlWindow && (game.season % 4 === 0),
+        isDerby: !game.intlWindow && game.matchInSeason === 5,
+        isCupFinal: !game.intlWindow && game.matchInSeason === 10,
         isPenaltyShootout: false,
+
+
         penRound: 1, penMy: 0, penOpp: 0,
         isSub: isSub, isDefenseTurn: false
     };
@@ -933,9 +974,15 @@ function startMatch() {
 
     document.getElementById('nav-tabs').style.display = 'none';
     openTab('match-live', null);
+        if (matchState.isIntl) {
+        const cObj = COUNTRIES.find(c => c.id === (game.country || "ru")) || COUNTRIES[0];
+        document.getElementById('svg-jersey').setAttribute('fill', cObj.c1);
+        document.getElementById('svg-stripe').setAttribute('fill', cObj.c2);
+    }
     document.getElementById('live-match-title').innerText =
-        (matchState.isSub ? "🔄 ВЫХОД НА ЗАМЕНУ • " : "⭐ СТАРТОВЫЙ СОСТАВ • ") +
-        (matchState.isCupFinal ? "ФИНАЛ КУБКА" : matchState.isDerby ? "ДЕРБИ" : "ЧЕМПИОНАТ");
+        matchState.isIntl ? (matchState.isWorldCupFinal ? "🏆 ФИНАЛ КУБКА МИРА" : "🌍 МАТЧ НАЦИОНАЛЬНОЙ СБОРНОЙ") :
+        ((matchState.isSub ? "🔄 ВЫХОД НА ЗАМЕНУ • " : "⭐ СТАРТОВЫЙ СОСТАВ • ") +
+        (matchState.isCupFinal ? "ФИНАЛ КУБКА" : matchState.isDerby ? "ДЕРБИ" : "ЧЕМПИОНАТ"));
     prepareEpisode();
 }
 
@@ -1080,7 +1127,7 @@ function showToast(msg) {
 }
 
 function checkMatchEnd() {
-    if (matchState.isCupFinal && matchState.myGoals === matchState.oppGoals) {
+    if ((matchState.isCupFinal || matchState.isWorldCupFinal) && matchState.myGoals === matchState.oppGoals) {
         matchState.isPenaltyShootout = true;
         matchState.penRound = 1;
         matchState.penMy = 0;
@@ -1134,26 +1181,34 @@ function finalizeMatch() {
     const agentMult = 1 + game.staff.agent * 0.2;
     const coachMult = 1 + game.staff.coach * 0.25 + (game.bootsId === 3 ? 0.1 : 0);
 
+        const intlMult = matchState.isIntl ? 1.5 : 1;
     const earnedCoins = Math.round((club.salary + (won ? club.salary * 0.5 : 0)) * mult * agentMult);
-    const earnedXP = Math.round(((won ? 55 : draw ? 35 : 20) + matchState.myGoals * 15) * mult * coachMult);
-
+    const earnedXP = Math.round(((won ? 55 : draw ? 35 : 20) + matchState.myGoals * 15) * mult * coachMult * intlMult);
     game.coins += earnedCoins;
     game.xp += earnedXP;
-
     if (won && matchState.isDerby) unlockTrophy('derby_king');
     if (won && matchState.isCupFinal) unlockTrophy('cup_winner');
-
+    if (won && matchState.isWorldCupFinal) unlockTrophy('world_cup');
     const resWord = won ? "Победа" : draw ? "Ничья" : "Поражение";
-    addNews(`${resWord} (${matchState.myGoals}:${matchState.oppGoals}). Награда: +${earnedCoins} 🪙 и +${earnedXP} XP.`);
-
+    const prefixNews = matchState.isIntl ? "🌍 Сборная: " : "";
+    addNews(`${prefixNews}${resWord} (${matchState.myGoals}:${matchState.oppGoals}). Награда: +${earnedCoins} 🪙 и +${earnedXP} XP.`);
     document.getElementById('nav-tabs').style.display = 'grid';
     openTab('career', document.querySelector('.nav-btn'));
 
-    if (game.matchInSeason >= 10) {
+    if (matchState.isIntl) {
+        game.intlWindow = false;
+        game.matchInSeason = 8;
+    } else if (game.matchInSeason >= 10) {
         endSeason();
     } else {
         game.matchInSeason++;
-        if (Math.random() < 0.45) triggerRandomEvent();
+        const cObj = COUNTRIES.find(c => c.id === (game.country || "ru")) || COUNTRIES[0];
+        if (game.matchInSeason === 8 && calcOVR() >= cObj.reqOvr) {
+            game.intlWindow = true;
+            addNews(`✈️ Пришел вызов в сборную (${cObj.flag} ${cObj.name})! Следующий матч — международный!`);
+        } else if (Math.random() < 0.45) {
+            triggerRandomEvent();
+        }
     }
 
     saveGame();
@@ -1265,8 +1320,9 @@ function showTutorial(step) {
             target: '#nav-tabs',
             align: 'flex-end',
             title: 'Дон Карло 🤨 (5/5)',
-            text: '«Качай навыки за XP, покупай бутсы и нанимай штаб. А как перерастешь наш клуб — подписывай контракт в «Клубах» и покоряй Элиту. На разминку!»'
+            text: '«Качай навыки за XP, нанимай штаб и переходи в топ-клубы. А когда твой OVR вырастет — тебя вызовут в национальную сборную на Кубок Мира. На разминку!»'
         }
+ 
     ];
 
     const s = steps[step - 1];
