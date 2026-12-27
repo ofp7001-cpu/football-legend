@@ -22,8 +22,9 @@
     user-select: none;
     -webkit-user-select: none;
     -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
 }
-
 body {
     margin: 0;
     background: radial-gradient(circle at top, #1e293b 0%, var(--bg-dark) 100%);
@@ -221,8 +222,7 @@ body {
 
 .setup-group { margin-bottom: 12px; }
 .setup-group label { display: block; font-size: 12px; color: var(--text-muted); margin-bottom: 5px; font-weight: 700; }
-.setup-input { width: 100%; padding: 11px; border-radius: 10px; border: 1px solid #334155; background: var(--bg-dark); color: white; font-size: 14px; font-weight: 600; }
-
+.setup-input { width: 100%; padding: 11px; border-radius: 10px; border: 1px solid #334155; background: var(--bg-dark); color: white; font-size: 14px; font-weight: 600; user-select: text; -webkit-user-select: text; }
 .chip-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 .chip { padding: 10px 6px; background: var(--bg-dark); border: 1px solid #334155; border-radius: 10px; color: var(--text-muted); font-size: 12px; font-weight: 700; text-align: center; cursor: pointer; }
 .chip.selected { border-color: var(--accent-lime); color: var(--accent-lime); background: rgba(163, 230, 53, 0.1); }
@@ -267,10 +267,10 @@ body {
 .mg-jump-fill { position: absolute; bottom: 0; width: 100%; background: linear-gradient(0deg, #38bdf8, #a3e635); transition: height 0.1s; }
 .mg-timer-wrap { width: 100%; height: 8px; background: #090d16; border-radius: 4px; overflow: hidden; margin-bottom: 6px; border: 1px solid rgba(255,255,255,0.2); }
 .mg-timer-fill { height: 100%; width: 100%; background: linear-gradient(90deg, #ef4444, #facc15, #22c55e); }
-        </style>
-        <script src="/games/sdk/v2"></script>
+                </style>
+        <script src="https://unpkg.com/@vkontakte/vk-bridge/dist/browser.min.js"></script>
 </head>
-<body>
+<body oncontextmenu="return false;">
 
 <div id="app">
     <!-- ЭКРАН 0: СОЗДАНИЕ ИГРОКА -->
@@ -369,7 +369,7 @@ body {
                 <div class="hero-meta">
                     Рейт клуба: <b id="ui-club-ovr" style="color:white;">52</b> • ЗП: <b id="ui-salary" style="color:var(--accent-gold);">120</b><br>
                     Стоимость игрока: <b id="ui-value" style="color:var(--accent-lime);">50 тыс.</b> • Тренер: <b id="ui-trust" style="color:#38bdf8;">50% (Замена)</b><br>
-                    Сезон <b id="ui-season">1</b> (Тур <b id="ui-match-in-season">1</b>/10) • Голы: <b id="ui-goals">0</b>
+                    Сезон <b id="ui-season">1</b> (Тур <b id="ui-match-in-season">1</b>/20) • Голы: <b id="ui-goals">0</b>
                 </div>
                 <div class="mini-stats-grid">
                     <div><span>PAC</span><b id="s-pac">54</b></div>
@@ -583,7 +583,7 @@ const EVENTS_DATA = [
     }
 ];
 
-let ysdk = null;
+let vkReady = false;
 let selectedDivTab = 0;
 
 let game = {
@@ -694,18 +694,41 @@ function playSound(type) {
         }
     } catch (e) {}
 }
-
-if (typeof YaGames !== 'undefined') {
-    YaGames.init().then(_sdk => {
-        ysdk = _sdk;
-        ysdk.features.LoadingAPI?.ready();
+let savedSoundBeforeHide = true;
+document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+        savedSoundBeforeHide = soundEnabled;
+        soundEnabled = false;
+    } else {
+        soundEnabled = savedSoundBeforeHide;
+    }
+});
+if (typeof vkBridge !== 'undefined') {
+    vkBridge.send('VKWebAppInit').then(res => {
+        if (res.result) {
+            vkReady = true;
+            return vkBridge.send('VKWebAppStorageGet', { keys: ['legend_save'] });
+        }
+    }).then(data => {
+        if (data && data.keys && data.keys[0] && data.keys[0].value) {
+            const parsed = JSON.parse(data.keys[0].value);
+            if (parsed && parsed.active) {
+                game = { ...game, ...parsed };
+                document.getElementById('screen-create').classList.remove('active');
+                document.getElementById('main-game').style.display = 'flex';
+                selectedDivTab = CLUBS[game.clubId].div;
+            }
+        }
+    }).catch(() => {}).finally(() => {
         renderAll();
-    }).catch(() => {});
+    });
 }
 function saveGame() {
     try { localStorage.setItem('legend_career_save', JSON.stringify(game)); } catch (e) {}
+    if (vkReady && typeof vkBridge !== 'undefined') {
+        try { vkBridge.send('VKWebAppStorageSet', { key: 'legend_save', value: JSON.stringify(game) }).catch(() => {}); } catch (e) {}
+    }
 }
-
 function loadGame() {
     try {
 const raw = localStorage.getItem('legend_career_save');
@@ -870,8 +893,8 @@ function renderAll() {
         document.getElementById('s-' + k).innerText = game.stats[k];
     });
 
-    const isCupFinal = !game.intlWindow && game.matchInSeason === 10;
-    const isDerby = !game.intlWindow && game.matchInSeason === 5;
+    const isCupFinal = !game.intlWindow && game.matchInSeason === 20;
+    const isDerby = !game.intlWindow && game.matchInSeason === 10;
     const isWorldCupFinal = game.intlWindow && (game.season % 4 === 0);
     const typeEl = document.getElementById('next-match-type');
     const oppEl = document.getElementById('next-opponent-text');
@@ -900,9 +923,9 @@ function renderAll() {
     const energyCost = Math.max(10, 20 - game.staff.physio * 2);
     document.getElementById('btn-start-match').disabled = game.energy < energyCost;
         document.getElementById('ui-energy-cost').innerText = `Энергия: -${energyCost}%`;
-     const adBtn = document.getElementById('btn-ad-energy');
+        const adBtn = document.getElementById('btn-ad-energy');
     if (adBtn) {
-        const canShowAd = Boolean(ysdk && ysdk.adv && typeof ysdk.adv.showRewardedVideo === 'function');
+        const canShowAd = Boolean(vkReady && typeof vkBridge !== 'undefined');
         adBtn.disabled = !canShowAd || game.energy >= 100;
         adBtn.innerText = canShowAd ? "📺 Энергетик (100%)" : "📺 Реклама недоступна";
     }
@@ -1011,7 +1034,7 @@ function restPlayer() {
     const halfSalary = Math.round((club.salary * (1 + game.staff.agent * 0.2)) * 0.5);
     game.coins += halfSalary;
 
-    const isImportant = game.matchInSeason === 5 || game.matchInSeason === 10;
+      const isImportant = game.matchInSeason === 10 || game.matchInSeason === 20;
     let trustMsg = "";
     if (isImportant) {
         game.coachTrust = Math.max(0, (game.coachTrust ?? 50) - 10);
@@ -1020,11 +1043,9 @@ function restPlayer() {
         game.coachTrust = Math.max(0, (game.coachTrust ?? 50) - 3);
         trustMsg = " Тренер недоволен, что вы отдыхаете полным сил (-3% доверия).";
     }
-
     const simRes = Math.random() < 0.5 ? "победила" : "сыграла вничью";
     addNews(`🛌 Вы пропустили тур ради отдыха (+${gain}% энергии, +${halfSalary} 🪙). Команда ${simRes} без вас.${trustMsg}`);
-
-    if (game.matchInSeason >= 10) {
+    if (game.matchInSeason >= 20) {
         endSeason();
     } else {
         game.matchInSeason++;
@@ -1033,34 +1054,26 @@ function restPlayer() {
     renderAll();
 }
 function watchAdEnergy() {
-    if (!ysdk || !ysdk.adv || typeof ysdk.adv.showRewardedVideo !== 'function') {
-        return;
-    }
+    if (!vkReady || typeof vkBridge === 'undefined') return;
     const adBtn = document.getElementById('btn-ad-energy');
     if (adBtn) adBtn.disabled = true;
     const prevSound = soundEnabled;
-
-    ysdk.adv.showRewardedVideo({
-        callbacks: {
-            onOpen: () => {
-                soundEnabled = false;
-            },
-            onRewarded: () => {
+    soundEnabled = false;
+    vkBridge.send('VKWebAppShowNativeAds', { ad_format: 'reward' })
+        .then(data => {
+            soundEnabled = prevSound;
+            if (data.result) {
                 game.energy = 100;
                 addNews("📺 Реклама просмотрена: энергия восстановлена до 100%!");
                 saveGame();
-            },
-            onClose: () => {
-                soundEnabled = prevSound;
-                renderAll();
-            },
-            onError: () => {
-                soundEnabled = prevSound;
-                addNews("Реклама сейчас не загрузилась, попробуйте позже.");
-                renderAll();
             }
-        }
-    });
+            renderAll();
+        })
+        .catch(() => {
+            soundEnabled = prevSound;
+            addNews("Реклама сейчас не загрузилась, попробуйте позже.");
+            renderAll();
+        });
 }
 let matchState = {
     episode: 1, maxEpisodes: 2, myGoals: 0, oppGoals: 0,
@@ -1093,10 +1106,10 @@ function startMatch() {
         oppGoals: Math.random() < 0.55 ? 1 : 0,
         actionType: 'shot', sector: 0, needlePos: 0, needleDir: 1,
         greenLeft: 35, greenWidth: 25, timer: null,
-        isIntl: !!game.intlWindow,
+                isIntl: !!game.intlWindow,
         isWorldCupFinal: !!game.intlWindow && (game.season % 4 === 0),
-        isDerby: !game.intlWindow && game.matchInSeason === 5,
-        isCupFinal: !game.intlWindow && game.matchInSeason === 10,
+        isDerby: !game.intlWindow && game.matchInSeason === 10,
+        isCupFinal: !game.intlWindow && game.matchInSeason === 20,
         isPenaltyShootout: false,
 
 
@@ -1618,8 +1631,8 @@ function finalizeMatch() {
     const coachMult = 1 + game.staff.coach * 0.25 + (game.bootsId === 3 ? 0.1 : 0);
 
         const intlMult = matchState.isIntl ? 1.5 : 1;
-    const earnedCoins = Math.round((club.salary + (won ? club.salary * 0.5 : 0)) * mult * agentMult);
-    const earnedXP = Math.round(((won ? 55 : draw ? 35 : 20) + matchState.myGoals * 15) * mult * coachMult * intlMult);
+        const earnedCoins = Math.round((club.salary + (won ? club.salary * 0.5 : 0)) * mult * agentMult);
+    const earnedXP = Math.round(((won ? 105 : draw ? 65 : 40) + matchState.myGoals * 30) * mult * coachMult * intlMult);
     game.coins += earnedCoins;
     game.xp += earnedXP;
     if (won && matchState.isDerby) unlockTrophy('derby_king');
@@ -1630,16 +1643,15 @@ function finalizeMatch() {
     addNews(`${prefixNews}${resWord} (${matchState.myGoals}:${matchState.oppGoals}). Награда: +${earnedCoins} 🪙 и +${earnedXP} XP.`);
     document.getElementById('nav-tabs').style.display = 'grid';
     openTab('career', document.querySelector('.nav-btn'));
-
     if (matchState.isIntl) {
         game.intlWindow = false;
-        game.matchInSeason = 8;
-    } else if (game.matchInSeason >= 10) {
+        game.matchInSeason = 15;
+    } else if (game.matchInSeason >= 20) {
         endSeason();
     } else {
         game.matchInSeason++;
         const cObj = COUNTRIES.find(c => c.id === (game.country || "ru")) || COUNTRIES[0];
-        if (game.matchInSeason === 8 && calcOVR() >= cObj.reqOvr) {
+        if (game.matchInSeason === 15 && calcOVR() >= cObj.reqOvr) {
             game.intlWindow = true;
             addNews(`✈️ Пришел вызов в сборную (${cObj.flag} ${cObj.name})! Следующий матч — международный!`);
         } else if (Math.random() < 0.45) {
@@ -1694,20 +1706,21 @@ modal.innerHTML = `<div style="font-size:36px;">📅</div><h3 style="margin:6px 
 }
 
 function retireLegend(finalOvr) {
+    game.active = false;
+    saveGame();
     try {
         const hof = JSON.parse(localStorage.getItem('legend_career_hof') || '[]');
         hof.unshift({ name: game.name, pos: game.pos, ovr: finalOvr, goals: game.totalGoals, trophies: game.trophies.length });
         localStorage.setItem('legend_career_hof', JSON.stringify(hof.slice(0, 5)));
         localStorage.removeItem('legend_career_save');
     } catch (e) {}
-
     const modal = document.getElementById('modal-content');
     modal.innerHTML = `<div style="font-size:40px;">🏛️</div><h2 style="margin:6px 0;color:var(--accent-gold);">КАРЬЕРА ЗАВЕРШЕНА!</h2><p style="font-size:13px;color:var(--text-muted);line-height:1.5;">В возрасте 36 лет <b>${game.name}</b> вешает бутсы на гвоздь и навсегда входит в <b>Зал Славы</b>!<br><br>Пиковый рейтинг: <b style="color:white;">${finalOvr} OVR</b><br>Всего голов: <b style="color:var(--accent-lime);">${game.totalGoals}</b> • Ассистов: <b>${game.totalAssists}</b><br>Трофеев: <b style="color:var(--accent-gold);">${game.trophies.length} / ${TROPHIES_DATA.length}</b></p><button class="btn btn-play" onclick="location.reload();">Создать нового игрока</button>`;
     document.getElementById('modal-overlay').style.display = 'flex';
 }
 function confirmNewCareer() {
     const modal = document.getElementById('modal-content');
-    modal.innerHTML = `<div style="font-size:34px;">🔄</div><h3 style="margin:6px 0;color:#f87171;">НАЧАТЬ ЗАНОВО?</h3><p style="font-size:13px;color:var(--text-muted);margin-bottom:14px;">Текущий прогресс этого футболиста будет сброшен, и вы вернетесь на экран создания игрока.</p><button class="btn btn-play" style="background:#ef4444;color:white;" onclick="localStorage.removeItem('legend_career_save'); location.reload();">Да, создать нового</button><button class="btn btn-secondary" onclick="document.getElementById('modal-overlay').style.display='none';">Отмена</button>`;
+    modal.innerHTML = `<div style="font-size:34px;">🔄</div><h3 style="margin:6px 0;color:#f87171;">НАЧАТЬ ЗАНОВО?</h3><p style="font-size:13px;color:var(--text-muted);margin-bottom:14px;">Текущий прогресс этого футболиста будет сброшен, и вы вернетесь на экран создания игрока.</p><button class="btn btn-play" style="background:#ef4444;color:white;" onclick="game.active=false; saveGame(); localStorage.removeItem('legend_career_save'); location.reload();">Да, создать нового</button><button class="btn btn-secondary" onclick="document.getElementById('modal-overlay').style.display='none';">Отмена</button>`;
     document.getElementById('modal-overlay').style.display = 'flex';
 }
 function clearTutHighlight() {
@@ -1798,48 +1811,12 @@ function showTutorial(step) {
         </div>
     `;
 }
-let lastLbSubmit = 0;
-function submitLeaderboardScore() {
-    if (!ysdk || !ysdk.leaderboards || game.totalGoals <= 0) return;
-    const now = Date.now();
-    if (now - lastLbSubmit < 1500) return;
-    lastLbSubmit = now;
-    try {
-        ysdk.leaderboards.setScore('goals_top', game.totalGoals, `${game.name} (${game.pos}, OVR ${calcOVR()})`).catch(() => {});
-    } catch (e) {}
-}
-
+function submitLeaderboardScore() {}
 function openLeaderboard() {
     playSound('click');
     const modal = document.getElementById('modal-content');
-    modal.innerHTML = `<div style="font-size:32px;">📊</div><h3 style="margin:6px 0;color:var(--accent-gold);">ТАБЛИЦА БОМБАРДИРОВ</h3><p style="font-size:12px;color:var(--text-muted);">Загрузка рейтинга Яндекс Игр...</p><button class="btn btn-secondary" onclick="document.getElementById('modal-overlay').style.display='none';">Закрыть</button>`;
+    modal.innerHTML = `<div style="font-size:32px;">📊</div><h3 style="margin:6px 0;color:var(--accent-gold);">СТАТИСТИКА КАРЬЕРЫ</h3><p style="font-size:13px;color:var(--text-muted);line-height:1.5;">Игрок: <b style="color:white;">${game.name}</b> (${game.pos}, OVR ${calcOVR()})<br>Всего голов: <b style="color:var(--accent-lime);">${game.totalGoals}</b> • Ассистов: <b style="color:#38bdf8;">${game.totalAssists}</b><br>Трофеев собрано: <b style="color:var(--accent-gold);">${game.trophies.length} / ${TROPHIES_DATA.length}</b></p><button class="btn btn-secondary" onclick="document.getElementById('modal-overlay').style.display='none';">Закрыть</button>`;
     document.getElementById('modal-overlay').style.display = 'flex';
-
-    if (ysdk && ysdk.leaderboards) {
-        submitLeaderboardScore();
-        ysdk.leaderboards.getEntries('goals_top', { quantityTop: 10, includeUser: true, quantityAround: 2 })
-            .then(res => {
-                if (!res || !res.entries || res.entries.length === 0) {
-                    modal.innerHTML = `<div style="font-size:32px;">📊</div><h3 style="margin:6px 0;color:var(--accent-gold);">ТАБЛИЦА БОМБАРДИРОВ</h3><p style="font-size:13px;color:var(--text-muted);">Пока никто не забил ни одного гола. Станьте первым в истории!</p><button class="btn btn-play" onclick="document.getElementById('modal-overlay').style.display='none';">На поле!</button>`;
-                    return;
-                }
-                const rows = res.entries.map(e => {
-                    const isMe = res.userRank && e.rank === res.userRank;
-                    const pName = e.player && e.player.publicName ? e.player.publicName : 'Анонимный игрок';
-                    const extra = e.extraData ? ` <span style="font-size:10px;color:var(--text-muted);">(${e.extraData})</span>` : '';
-                    return `<div class="list-card ${isMe ? 'highlight' : ''}" style="padding:8px 10px; margin-bottom:5px; text-align:left;">
-                        <div style="font-size:12px;"><b>#${e.rank}</b> ${pName}${extra}</div>
-                        <div style="font-weight:900; color:var(--accent-lime); font-size:13px;">⚽ ${e.score}</div>
-                    </div>`;
-                }).join('');
-                modal.innerHTML = `<div style="font-size:28px;">🏆</div><h3 style="margin:4px 0 10px;color:var(--accent-gold);">ТОП БОМБАРДИРОВ</h3><div style="max-height:280px; overflow-y:auto; margin-bottom:10px;">${rows}</div><button class="btn btn-secondary" style="margin:0;" onclick="document.getElementById('modal-overlay').style.display='none';">Закрыть</button>`;
-            })
-            .catch(() => {
-                modal.innerHTML = `<div style="font-size:32px;">📊</div><h3 style="margin:6px 0;color:var(--accent-gold);">ТАБЛИЦА БОМБАРДИРОВ</h3><p style="font-size:13px;color:var(--text-muted);">Ваш личный рекорд: <b style="color:var(--accent-lime);">${game.totalGoals} голов</b>.<br>Общий рейтинг станет доступен сразу после публикации игры в каталоге Яндекса.</p><button class="btn btn-secondary" onclick="document.getElementById('modal-overlay').style.display='none';">Закрыть</button>`;
-            });
-    } else {
-        modal.innerHTML = `<div style="font-size:32px;">📊</div><h3 style="margin:6px 0;color:var(--accent-gold);">ТАБЛИЦА БОМБАРДИРОВ</h3><p style="font-size:13px;color:var(--text-muted);">Ваш текущий результат: <b style="color:var(--accent-lime);">${game.totalGoals} голов</b>.<br>Мировой рейтинг игроков работает при запуске внутри Яндекс Игр.</p><button class="btn btn-secondary" onclick="document.getElementById('modal-overlay').style.display='none';">Закрыть</button>`;
-    }
 }
 function showRoleCoach(role, step) {
     playSound('click');
